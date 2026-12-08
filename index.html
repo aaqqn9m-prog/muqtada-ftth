@@ -2,6 +2,10 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="theme-color" content="#101827">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
@@ -9,7 +13,18 @@
 <style>
 :root{--bg:#f2f5fa;--card:#fff;--dark:#101827;--blue:#1769e0;--green:#159b68;--red:#dc3545;--muted:#718096}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:#182235}
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(function (error) {
+        console.error("Service Worker:", error);
+      });
+  });
+}
+</script>
+ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:#182235}
 header{background:var(--dark);color:white;padding:18px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 header h2{margin:0;font-size:20px}
 header small{color:#b8c6dc}
