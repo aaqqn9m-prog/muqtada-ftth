@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المهندس مقتدى</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f4f8;font-family:Arial;color:#18233b}
+header{background:#101b35;color:#f2c66d;padding:22px;text-align:center}
+header h2{margin:0}
+header p{margin:8px 0 0;color:white}
+main{padding:15px;max-width:1100px;margin:auto}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;border-radius:12px;padding:18px;box-shadow:0 2px 9px #0001}
+.card b{display:block;color:#b58b38;font-size:23px;margin-top:10px}
+h3{color:#152647}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}
+button{border:0;border-radius:9px;padding:13px;background:#172747;color:white;font-size:15px}
+button.active{background:#b58b38}
+input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:8px}
+.panel{background:white;padding:16px;border-radius:12px;margin-top:12px}
+.hidden{display:none}
+.item{padding:10px;border-bottom:1px solid #eee}
+@media(min-width:700px){
+.stats{grid-template-columns:repeat(4,1fr)}
+nav{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h2>المهندس مقتدى</h2>
+<p>نظام إدارة مشتركي FTTH</p>
+</header>
+
+<main>
+<h3>لوحة التحكم الرئيسية</h3>
+
+<div class="stats">
+<div class="card">إجمالي المشتركين<b id="total">0</b></div>
+<div class="card">المشتركين الفعّالين<b id="active">0</b></div>
+<div class="card">الديون (د.ع)<b id="debts">0</b></div>
+<div class="card">الأعطال المفتوحة<b id="faults">0</b></div>
+</div>
+
+<nav>
+<button onclick="show('customers')">المشتركون</button>
+<button onclick="show('employees')">الموظفون</button>
+<button onclick="show('technicians')">الفنيون</button>
+<button onclick="show('payments')">المدفوعات</button>
+<button onclick="show('faultsPage')">الأعطال</button>
+<button onclick="show('reports')">التقارير</button>
+</nav>
+
+<section id="customers" class="panel">
+<h3>إضافة مشترك</h3>
+<input id="name" placeholder="اسم المشترك">
+<input id="phone" placeholder="رقم الهاتف">
+<input id="number" placeholder="رقم الاشتراك">
+<input id="address" placeholder="عنوان المشترك">
+<input id="debt" type="number" placeholder="الدين بالدينار">
+<select id="status">
+<option value="فعال">فعّال</option>
+<option value="منتهي">منتهي</option>
+</select>
+<button onclick="addCustomer()">حفظ المشترك</button>
+<div id="customerList"></div>
+</section>
+
+<section id="employees" class="panel hidden">
+<h3>إدارة الموظفين</h3>
+<input id="empName" placeholder="اسم الموظف">
+<input id="empUser" placeholder="اسم المستخدم">
+<select id="empRole">
+<option>موظف</option>
+<option>مدير</option>
+</select>
+<button onclick="addEmployee()">إضافة موظف</button>
+<div id="employeeList"></div>
+</section>
+
+<section id="technicians" class="panel hidden">
+<h3>إدارة الفنيين</h3>
+<input id="techName" placeholder="اسم الفني">
+<input id="techPhone" placeholder="رقم الهاتف">
+<button onclick="addTechnician()">إضافة فني</button>
+<div id="technicianList"></div>
+</section>
+
+<section id="payments" class="panel hidden">
+<h3>تسجيل دفعة</h3>
+<input id="payName" placeholder="اسم المشترك">
+<input id="amount" type="number" placeholder="المبلغ بالدينار">
+<button onclick="addPayment()">تسجيل الدفعة</button>
+<div id="paymentList"></div>
+</section>
+
+<section id="faultsPage" class="panel hidden">
+<h3>تسجيل عطل</h3>
+<input id="faultName" placeholder="اسم المشترك">
+<input id="faultDesc" placeholder="وصف العطل">
+<select id="faultStatus">
+<option>جديد</option>
+<option>قيد التنفيذ</option>
+<option>مكتمل</option>
+</select>
+<button onclick="addFault()">حفظ العطل</button>
+<div id="faultList"></div>
+</section>
+
+<section id="reports" class="panel hidden">
+<h3>التقارير</h3>
+<div id="reportText"></div>
+</section>
+</main>
+
+<script>
+let customers=JSON.parse(localStorage.getItem('customers')||'[]');
+let employees=JSON.parse(localStorage.getItem('employees')||'[]');
+let technicians=JSON.parse(localStorage.getItem('technicians')||'[]');
+let payments=JSON.parse(localStorage.getItem('payments')||'[]');
+let faults=JSON.parse(localStorage.getItem('faults')||'[]');
+
+function save(){
+localStorage.setItem('customers',JSON.stringify(customers));
+localStorage.setItem('employees',JSON.stringify(employees));
+localStorage.setItem('technicians',JSON.stringify(technicians));
+localStorage.setItem('payments',JSON.stringify(payments));
+localStorage.setItem('faults',JSON.stringify(faults));
+render();
+}
+
+function show(id){
+document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+}
+
+function addCustomer(){
+let name=document.getElementById('name').value.trim();
+if(!name)return alert('اكتب اسم المشترك');
+customers.push({
+name,
+phone:document.getElementById('phone').value,
+number:document.getElementById('number').value,
+address:document.getElementById('address').value,
+debt:Number(document.getElementById('debt').value||0),
+status:document.getElementById('status').value
+});
+save();
+['name','phone','number','address','debt'].forEach(x=>document.getElementById(x).value='');
+}
+
+function addEmployee(){
+let name=empName.value.trim();
+if(!name)return alert('اكتب اسم الموظف');
+employees.push({name,user:empUser.value,role:empRole.value});
+save();empName.value='';empUser.value='';
+}
+
+function addTechnician(){
+let name=techName.value.trim();
+if(!name)return alert('اكتب اسم الفني');
+technicians.push({name,phone:techPhone.value});
+save();techName.value='';techPhone.value='';
+}
+
+function addPayment(){
+let name=payName.value.trim(),amountValue=Number(amount.value);
+if(!name||amountValue<=0)return alert('أدخل الاسم والمبلغ');
+payments.push({name,amount:amountValue,date:new Date().toLocaleDateString('ar-IQ')});
+save();payName.value='';amount.value='';
+}
+
+function addFault(){
+let name=faultName.value.trim();
+if(!name)return alert('اكتب اسم المشترك');
+faults.push({name,desc:faultDesc.value,status:faultStatus.value});
+save();faultName.value='';faultDesc.value='';
+}
+
+function render(){
+customerList.innerHTML=customers.map((x,i)=>
+`<div class="item">${x.name} | ${x.number} | ${x.status}
+<br>الدين: ${x.debt.toLocaleString('en-US')} د.ع
+<button onclick="deleteCustomer(${i})">حذف</button></div>`).join('');
+employeeList.innerHTML=employees.map(x=>`<div class="item">${x.name} - ${x.role}</div>`).join('');
+technicianList.innerHTML=technicians.map(x=>`<div class="item">${x.name} - ${x.phone}</div>`).join('');
+paymentList.innerHTML=payments.map(x=>`<div class="item">${x.name} - ${x.amount} د.ع - ${x.date}</div>`).join('');
+faultList.innerHTML=faults.map(x=>`<div class="item">${x.name} - ${x.desc} - ${x.status}</div>`).join('');
+
+total.textContent=customers.length;
+active.textContent=customers.filter(x=>x.status==='فعال').length;
+debts.textContent=customers.reduce((s,x)=>s+x.debt,0).toLocaleString('en-US');
+document.getElementById('faults').textContent=faults.filter(x=>x.status!=='مكتمل').length;
+reportText.textContent='عدد المشتركين: '+customers.length+
+' | الموظفون: '+employees.length+
+' | الفنيون: '+technicians.length+
+' | المدفوعات: '+payments.reduce((s,x)=>s+x.amount,0).toLocaleString('en-US')+' د.ع';
+}
+
+function deleteCustomer(i){
+if(confirm('هل تريد حذف المشترك؟')){customers.splice(i,1);save();}
+}
+render();
+</script>
+</body>
+</html>
