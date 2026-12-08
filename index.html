@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مقتدى حيدر | إدارة FTTH</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f2f5fa;color:#172b4d}
+header{background:#102d50;color:white;padding:24px}
+header h2{margin:0 0 8px}
+header p{margin:0;color:#c9dcf4}
+main{padding:18px;max-width:1100px;margin:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.card{background:white;padding:18px;border-radius:14px;box-shadow:0 2px 9px #0000000b}
+.card span{color:#66758a;font-size:14px}
+.card h2{color:#0875cf;margin:12px 0 0}
+h3{margin-top:28px}
+input,button{padding:13px;border-radius:9px;border:1px solid #d6dfeb;font-size:15px}
+input{width:100%;margin:8px 0}
+button{background:#0875cf;color:white;border:0;cursor:pointer}
+.search{background:white;padding:15px;border-radius:12px;margin-top:20px}
+.customer{background:white;padding:14px;margin-top:10px;border-radius:10px}
+small{color:#66758a}
+footer{text-align:center;padding:25px;color:#778}
+</style>
+</head>
+<body>
+<header>
+<h2>مقتدى حيدر</h2>
+<p>نظام إدارة مشتركي FTTH</p>
+</header>
+<main>
+<h3>لوحة التحكم الرئيسية</h3>
+<div class="stats">
+<div class="card"><span>إجمالي المشتركين</span><h2 id="total">0</h2></div>
+<div class="card"><span>الاشتراكات الفعالة</span><h2 id="active">0</h2></div>
+<div class="card"><span>الاشتراكات المنتهية</span><h2 id="expired">0</h2></div>
+</div>
+<div class="search">
+<h3>إضافة مشترك جديد</h3>
+<input id="name" placeholder="اسم المشترك">
+<input id="phone" placeholder="رقم الهاتف" type="tel">
+<input id="number" placeholder="رقم الاشتراك">
+<button onclick="addCustomer()">إضافة المشترك</button>
+</div>
+<h3>قائمة المشتركين</h3>
+<input id="search" placeholder="ابحث عن مشترك..." oninput="render()">
+<div id="list"></div>
+</main>
+<footer>مقتدى حيدر © 2026 - FTTH Manager</footer>
+<script>
+let customers=JSON.parse(localStorage.getItem("customers")||"[]");
+function save(){
+localStorage.setItem("customers",JSON.stringify(customers));
+render();
+}
+function addCustomer(){
+let name=document.getElementById("name").value.trim();
+let phone=document.getElementById("phone").value.trim();
+let number=document.getElementById("number").value.trim();
+if(!name||!phone||!number){alert("يرجى ملء جميع الحقول");return}
+customers.push({name,phone,number});
+save();
+document.getElementById("name").value="";
+document.getElementById("phone").value="";
+document.getElementById("number").value="";
+}
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+let filtered=customers.filter(c=>(c.name+c.phone+c.number).toLowerCase().includes(q));
+document.getElementById("list").innerHTML=filtered.map(c=>
+`<div class="customer"><b>${escapeHTML(c.name)}</b><br><small>الهاتف: ${escapeHTML(c.phone)} | الاشتراك: ${escapeHTML(c.number)}</small></div>`
+).join("");
+document.getElementById("total").textContent=customers.length;
+document.getElementById("active").textContent=customers.length;
+document.getElementById("expired").textContent=0;
+}
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+render();
+</script>
+</body>
+</html>
