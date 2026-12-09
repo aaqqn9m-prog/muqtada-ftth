@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b35">
+<meta name="description" content="نظام إدارة مشتركي FTTH - مقتدى">
+<link rel="manifest" href="manifest.json">
+<title>مقتدى FTTH | إدارة المشتركين</title>
+<style>
+:root{--navy:#101b35;--navy2:#1c2d50;--gold:#d6ad55;--bg:#f3f5f9;--ink:#172033;--muted:#687386;--line:#e3e7ef;--green:#16865b;--red:#c34444;--blue:#1764ad}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;padding:18px 14px;border-bottom:3px solid var(--gold)}
+.head,main{max-width:1150px;margin:auto}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#d9dfeb;font-size:13px}
+main{padding:16px 12px}nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--navy2);color:white;font:inherit;font-size:14px;cursor:pointer}
+button:hover{filter:brightness(1.1)}button.gold{background:var(--gold);color:#241b09;font-weight:bold}button.light{background:#e9edf5;color:var(--navy)}button.danger{background:var(--red)}button.green{background:var(--green)}button.blue{background:var(--blue)}
+.panel,.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 3px 12px #14213b08;margin-bottom:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:14px}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:7px;color:var(--navy)}
+h2{font-size:18px;margin:0 0 13px;color:var(--navy)}h3{font-size:15px;color:var(--navy)}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccd3df;border-radius:9px;font:inherit;background:#fff;color:var(--ink);margin:5px 0 11px}
+label{font-size:13px;color:#39445a;display:block}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:590px}th,td{padding:11px 9px;text-align:right;border-bottom:1px solid var(--line);font-size:13px}th{background:#f5f7fb;color:var(--navy)}
+.hidden{display:none!important}.muted{color:var(--muted);font-size:13px}.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#edf2fa;color:var(--navy);font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.namebtn{background:none;color:#1257a6;padding:0;text-decoration:underline}
+.detailgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:9px}.detail{background:#f7f8fb;padding:11px;border-radius:9px;margin:7px 0}
+.detail small{display:block;color:var(--muted);margin-bottom:5px}.notice{padding:11px;border-radius:10px;background:#fff7e6;color:#76520b;font-size:13px;margin:10px 0}
+.item{border:1px solid var(--line);border-radius:11px;padding:12px;margin:9px 0;background:#fff}.itemhead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
+@media(max-width:600px){h1{font-size:19px}nav button{flex:1 1 29%}.head{align-items:flex-start}.actions button{flex:1 1 42%}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><h1>مقتدى FTTH</h1><p>نظام إدارة مشتركي الألياف الضوئية</p></div><span class="pill">الدينار العراقي IQD</span></div></header>
+<main>
+<nav>
+<button onclick="page('dashboard')">الرئيسية</button><button onclick="page('customers')">المشتركين</button>
+<button onclick="page('technicians')">الفنيون</button><button onclick="page('faults')">الأعطال</button>
+<button onclick="page('tickets')">التذاكر</button><button onclick="page('reports')">التقارير</button>
+<button onclick="page('backup')">النسخ الاحتياطي</button>
+</nav>
+
+<section id="dashboard" class="page">
+<div class="grid">
+<div class="stat"><small>إجمالي المشتركين</small><strong id="sCustomers">0</strong></div>
+<div class="stat"><small>الاشتراكات الفعالة</small><strong id="sActive">0</strong></div>
+<div class="stat"><small>الاشتراكات المنتهية</small><strong id="sExpired">0</strong></div>
+<div class="stat"><small>الأعطال المفتوحة</small><strong id="sFaults">0</strong></div>
+<div class="stat"><small>التذاكر المفتوحة</small><strong id="sTickets">0</strong></div>
+</div>
+<div class="panel"><h2>مرحباً بك في مقتدى FTTH</h2><p class="muted">استخدم القائمة لإدارة المشتركين والفنيين والأعطال والتذاكر. بيانات هذا الإصدار تحفظ على نفس المتصفح والجهاز.</p></div>
+</section>
+
+<section id="customers" class="page hidden"><div class="panel">
+<div class="row"><h2>إدارة المشتركين</h2><button class="gold" onclick="newCustomer()">＋ إضافة مشترك</button></div>
+<input id="customerSearch" placeholder="ابحث بالاسم أو الهاتف أو رقم الاشتراك أو المنطقة" oninput="renderCustomers()">
+<div class="tablewrap"><table><thead><tr><th>الاسم</th><th>رقم الاشتراك</th><th>الهاتف</th><th>المنطقة</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="customerRows"></tbody></table></div>
+</div></section>
+
+<section id="customerForm" class="page hidden"><div class="panel">
+<h2 id="formTitle">إضافة مشترك جديد</h2><input type="hidden" id="editId">
+<div class="formgrid">
+<label>اسم المشترك *<input id="cName" placeholder="الاسم الكامل"></label>
+<label>رقم الهاتف<input id="cPhone" inputmode="tel" placeholder="07xxxxxxxxx"></label>
+<label>رقم الاشتراك<input id="cNumber" placeholder="رقم اشتراك FTTH"></label>
+<label>المنطقة / العنوان<input id="cAddress" placeholder="المحافظة، المنطقة، أقرب نقطة"></label>
+<label>نوع الباقة<input id="cPackage" placeholder="مثلاً 100 ميغا"></label>
+<label>قيمة الاشتراك الشهري (د.ع)<input id="cFee" type="number" min="0" value="0"></label>
+<label>تاريخ البداية<input id="cStart" type="date"></label><label>تاريخ الانتهاء<input id="cEnd" type="date"></label>
+<label>خط العرض Latitude<input id="cLat" type="number" step="any" placeholder="33.3152"></label>
+<label>خط الطول Longitude<input id="cLng" type="number" step="any" placeholder="44.3661"></label>
+<label>الحالة<select id="cStatus"><option>فعال</option><option>منتهي</option><option>موقوف</option></select></label>
+</div>
+<label>ملاحظات<textarea id="cNotes" rows="3"></textarea></label>
+<div class="actions"><button class="gold" onclick="saveCustomer()">حفظ المشترك</button><button class="light" onclick="page('customers')">إلغاء</button></div>
+</div></section>
+
+<section id="customerDetail" class="page hidden"><div class="panel">
+<div class="row"><h2 id="detailName">تفاصيل المشترك</h2><button class="light" onclick="page('customers')">رجوع للقائمة</button></div>
+<div id="detailContent"></div>
+<div class="notice">لتسجيل موقع بيت المشترك، قف في موقعه واضغط تحديد الموقع واسمح للمتصفح باستخدام GPS. يتطلب HTTPS.</div>
+<div class="actions"><button class="gold" onclick="captureLocation()">📍 تحديد موقعي GPS</button><button class="green" id="mapBtn" onclick="openMap()">خرائط Google</button><button class="green" onclick="whatsapp()">واتساب</button><button class="light" onclick="editCustomer()">تعديل</button><button class="danger" onclick="deleteCustomer()">حذف المشترك</button></div>
+<p id="gpsMsg" class="muted"></p>
+</div></section>
+
+<section id="technicians" class="page hidden"><div class="panel"><h2>إدارة الفنيين</h2>
+<div class="formgrid"><label>اسم الفني<input id="techName"></label><label>رقم الهاتف<input id="techPhone"></label></div>
+<button class="gold" onclick="addTechnician()">إضافة فني</button><div id="techList"></div></div></section>
+
+<section id="faults" class="page hidden"><div class="panel"><h2>الأعطال والصيانة</h2>
+<div class="formgrid"><label>المشترك<input id="fCustomer" list="customerOptions" placeholder="اسم أو رقم الاشتراك"></label><label>وصف العطل<input id="fDescription" placeholder="وصف المشكلة"></label><label>الفني المسؤول<input id="fTechnician" list="techOptions"></label></div>
+<datalist id="customerOptions"></datalist><datalist id="techOptions"></datalist>
+<button class="gold" onclick="addFault()">تسجيل عطل</button><div id="faultList"></div></div></section>
+
+<section id="tickets" class="page hidden"><div class="panel"><h2>إدارة التذاكر</h2>
+<div class="formgrid"><label>المشترك<input id="tCustomer" list="ticketCustomers" placeholder="اسم أو رقم الاشتراك"><datalist id="ticketCustomers"></datalist></label>
+<label>نوع المشكلة<select id="tType"><option>مشكلة إنترنت</option><option>انقطاع الخدمة</option><option>ضعف السرعة</option><option>مشكلة جهاز ONT</option><option>طلب صيانة</option><option>شكوى</option><option>أخرى</option></select></label>
+<label>الأولوية<select id="tPriority"><option>عادية</option><option>متوسطة</option><option>عاجلة</option></select></label><label>الفني المسؤول<input id="tTechnician" list="ticketTechs"><datalist id="ticketTechs"></datalist></label></div>
+<label>تفاصيل التذكرة<textarea id="tDescription" rows="3"></textarea></label>
+<div class="actions"><button class="gold" onclick="addTicket()">إنشاء التذكرة</button><button class="light" onclick="clearTicket()">مسح الحقول</button></div>
+<hr><div class="row"><h3>قائمة التذاكر</h3><select id="ticketFilter" onchange="renderTickets()"><option value="">كل الحالات</option><option>جديدة</option><option>قيد المعالجة</option><option>مكتملة</option></select></div>
+<input id="ticketSearch" placeholder="ابحث بالتذكرة أو المشترك" oninput="renderTickets()"><div id="ticketList"></div></div></section>
+
+<section id="reports" class="page hidden"><div class="panel"><h2>التقارير</h2><div id="reportContent"></div></div></section>
+
+<section id="backup" class="page hidden"><div class="panel"><h2>النسخ الاحتياطي واستعادة البيانات</h2>
+<p class="muted">نزّل نسخة احتياطية بشكل دوري. الاستعادة تستبدل البيانات الحالية على هذا الجهاز.</p>
+<div class="actions"><button class="gold" onclick="exportBackup()">تنزيل نسخة احتياطية</button><label class="btn light">استعادة نسخة JSON<input id="restoreFile" type="file" accept="application/json,.json" onchange="importBackup(event)" style="display:none"></label></div>
+<div class="notice">تنبيه: الحفظ المحلي يعني أن البيانات لا تنتقل تلقائياً إلى هاتف آخر أو مستخدم آخر. للمزامنة بين الأجهزة تحتاج قاعدة بيانات وخادم خلفي وتسجيل دخول.</div>
+</div></section>
+</main>
+<footer>مقتدى FTTH © نظام إدارة المشتركين</footer>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const KEYS={customers:"mq_customers",technicians:"mq_technicians",faults:"mq_faults",tickets:"mq_tickets"};
+let currentCustomerId=null;
+function read(k){try{const x=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(x)?x:[]}catch(e){return []}}
+function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){alert("تعذر الحفظ في الجهاز. صدّر نسخة احتياطية أو أفرغ مساحة.");return false}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function page(id){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$(id)?.classList.remove("hidden");if(id==="dashboard")renderDashboard();if(id==="customers")renderCustomers();if(id==="technicians")renderTechnicians();if(id==="faults")renderFaults();if(id==="tickets")renderTickets();if(id==="reports")renderReports();if(id==="faults"||id==="tickets")fillLists();window.scrollTo(0,0)}
+function newCustomer(){["editId","cName","cPhone","cNumber","cAddress","cPackage","cStart","cEnd","cNotes","cLat","cLng"].forEach(k=>$(k).value="");$("cFee").value="0";$("cStatus").value="فعال";$("formTitle").textContent="إضافة مشترك جديد";page("customerForm");$("cName").focus()}
+function saveCustomer(){
+ const name=$("cName").value.trim();if(!name){alert("اكتب اسم المشترك أولاً");$("cName").focus();return}
+ const id=$("editId").value||uid(),a=read(KEYS.customers),i=a.findIndex(x=>x.id===id),old=i>=0?a[i]:{};
+ const lt=$("cLat").value.trim(),ln=$("cLng").value.trim(),lat=lt===""?old.lat:Number(lt),lng=ln===""?old.lng:Number(ln);
+ if((lt!==""||ln!=="")&&(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat>90||lng < -180||lng>180)){alert("الإحداثيات غير صحيحة");return}
+ const item={...old,id,name,phone:$("cPhone").value.trim(),number:$("cNumber").value.trim(),address:$("cAddress").value.trim(),plan:$("cPackage").value.trim(),fee:Number($("cFee").value||0),start:$("cStart").value,end:$("cEnd").value,status:$("cStatus").value,notes:$("cNotes").value.trim(),lat,lng,updatedAt:new Date().toISOString()};
+ if(i>=0)a[i]=item;else{item.createdAt=new Date().toISOString();a.push(item)}
+ if(!write(KEYS.customers,a))return;alert("تم حفظ المشترك بنجاح");page("customers")
+}
+function renderCustomers(){
+ const q=($("customerSearch").value||"").trim().toLowerCase(),a=read(KEYS.customers).filter(c=>[c.name,c.phone,c.number,c.address].join(" ").toLowerCase().includes(q)),body=$("customerRows");body.innerHTML="";
+ if(!a.length){body.innerHTML='<tr><td colspan="6">لا توجد نتائج.</td></tr>';return}
+ a.forEach(c=>{const tr=document.createElement("tr");[c.name||"-",c.number||"-",c.phone||"-",c.address||"-",c.status||"-"].forEach((v,i)=>{const td=document.createElement("td");if(i===0){const b=document.createElement("button");b.className="namebtn";b.textContent=v;b.onclick=()=>openCustomer(c.id);td.appendChild(b)}else td.textContent=v;tr.appendChild(td)});const td=document.createElement("td"),b=document.createElement("button");b.textContent="التفاصيل";b.onclick=()=>openCustomer(c.id);td.appendChild(b);tr.appendChild(td);body.appendChild(tr)})
+}
+function openCustomer(id){const c=read(KEYS.customers).find(x=>x.id===id);if(!c)return;currentCustomerId=id;$("detailName").textContent=c.name;
+ $("detailContent").innerHTML=`<div class="detailgrid">
+ <div class="detail"><small>رقم الاشتراك</small>${safe(c.number||"-")}</div><div class="detail"><small>الهاتف</small>${safe(c.phone||"-")}</div>
+ <div class="detail"><small>العنوان</small>${safe(c.address||"-")}</div><div class="detail"><small>الباقة</small>${safe(c.plan||"-")}</div>
+ <div class="detail"><small>الاشتراك الشهري</small>${Number(c.fee||0).toLocaleString("en-US")} د.ع</div><div class="detail"><small>البداية</small>${safe(c.start||"-")}</div>
+ <div class="detail"><small>الانتهاء</small>${safe(c.end||"-")}</div><div class="detail"><small>الحالة</small>${safe(c.status||"-")}</div>
+ <div class="detail"><small>الإحداثيات</small>${c.lat!=null?safe(c.lat)+", "+safe(c.lng):"غير محدد"}</div></div>
+ <p><b>ملاحظات:</b> ${safe(c.notes||"لا توجد")}</p><h3>الأعطال</h3>${read(KEYS.faults).filter(x=>x.customerId===id).map(x=>`<p class="muted">${safe(x.description)} — ${safe(x.status)}</p>`).join("")||'<p class="muted">لا توجد أعطال.</p>'}
+ <h3>التذاكر</h3>${read(KEYS.tickets).filter(x=>x.customerId===id).map(x=>`<p class="muted">${safe(x.number)} — ${safe(x.type)} — ${safe(x.status)}</p>`).join("")||'<p class="muted">لا توجد تذاكر.</p>'}`;
+ $("mapBtn").disabled=c.lat==null||c.lng==null;$("gpsMsg").textContent=c.lat!=null?"يوجد موقع محفوظ للمشترك.":"لم يتم تحديد موقعه بعد.";page("customerDetail")}
+function editCustomer(){const c=read(KEYS.customers).find(x=>x.id===currentCustomerId);if(!c)return;const m={editId:c.id,cName:c.name,cPhone:c.phone,cNumber:c.number,cAddress:c.address,cPackage:c.plan,cFee:c.fee,cStart:c.start,cEnd:c.end,cStatus:c.status,cNotes:c.notes,cLat:c.lat,cLng:c.lng};Object.entries(m).forEach(([k,v])=>$(k).value=v??"");$("formTitle").textContent="تعديل بيانات المشترك";page("customerForm")}
+function deleteCustomer(){if(!confirm("متأكد من حذف هذا المشترك؟"))return;const a=read(KEYS.customers).filter(x=>x.id!==currentCustomerId);if(write(KEYS.customers,a))page("customers")}
+function captureLocation(){if(!currentCustomerId)return;if(!navigator.geolocation){$("gpsMsg").textContent="المتصفح لا يدعم GPS";return}$("gpsMsg").textContent="جاري تحديد الموقع...";navigator.geolocation.getCurrentPosition(p=>{const a=read(KEYS.customers),i=a.findIndex(x=>x.id===currentCustomerId);if(i<0)return;a[i].lat=p.coords.latitude;a[i].lng=p.coords.longitude;a[i].locationUpdated=new Date().toISOString();if(write(KEYS.customers,a))openCustomer(currentCustomerId)},e=>{$("gpsMsg").textContent=({1:"لم تسمح بإذن الموقع. فعّل الإذن للمتصفح.",2:"تعذر تحديد الموقع. شغّل GPS وحاول بمكان مفتوح.",3:"انتهت مهلة تحديد الموقع، حاول مجدداً."})[e.code]||"حدث خطأ في تحديد الموقع."},{enableHighAccuracy:true,timeout:25000,maximumAge:0})}
+function openMap(){const c=read(KEYS.customers).find(x=>x.id===currentCustomerId);if(c&&c.lat!=null)window.open("https://www.google.com/maps?q="+encodeURIComponent(c.lat+","+c.lng),"_blank")}
+function whatsapp(){const c=read(KEYS.customers).find(x=>x.id===currentCustomerId);if(!c)return;let p=String(c.phone||"").replace(/\D/g,"");if(p.startsWith("00"))p=p.slice(2);if(p.startsWith("0"))p="964"+p.slice(1);if(!p.startsWith("964")){alert("أدخل رقم هاتف عراقي يبدأ بصفر أو 964");return}const msg=encodeURIComponent("مرحباً "+c.name+"، نتواصل معك بخصوص خدمة FTTH.");window.open("https://wa.me/"+p+"?text="+msg,"_blank")}
+function addTechnician(){const name=$("techName").value.trim();if(!name){alert("اكتب اسم الفني");return}const a=read(KEYS.technicians);a.push({id:uid(),name,phone:$("techPhone").value.trim()});if(write(KEYS.technicians,a)){$("techName").value="";$("techPhone").value="";renderTechnicians();fillLists()}}
+function renderTechnicians(){$("techList").innerHTML=read(KEYS.technicians).map(t=>`<div class="item"><b>${safe(t.name)}</b> — ${safe(t.phone||"-")} <button class="danger" onclick="removeTechnician('${t.id}')">حذف</button></div>`).join("")||'<p class="muted">لا يوجد فنّيون.</p>'}
+function removeTechnician(id){if(!confirm("حذف الفني؟"))return;write(KEYS.technicians,read(KEYS.technicians).filter(x=>x.id!==id));renderTechnicians();fillLists()}
+function fillLists(){const customers=read(KEYS.customers),techs=read(KEYS.technicians);["customerOptions","ticketCustomers"].forEach(id=>{if($(id))$(id).innerHTML=customers.map(c=>`<option value="${safe(c.name)}"></option><option value="${safe(c.number||"")}"></option>`).join("")});["techOptions","ticketTechs"].forEach(id=>{if($(id))$(id).innerHTML=techs.map(t=>`<option value="${safe(t.name)}"></option>`).join("")})}
+function addFault(){const who=$("fCustomer").value.trim(),desc=$("fDescription").value.trim();if(!who||!desc){alert("أدخل المشترك ووصف العطل");return}const c=read(KEYS.customers).find(x=>x.name===who||x.number===who),a=read(KEYS.faults);a.push({id:uid(),customerId:c?.id||"",customer:who,description:desc,technician:$("fTechnician").value.trim(),status:"مفتوح",date:new Date().toISOString()});if(write(KEYS.faults,a)){$("fCustomer").value="";$("fDescription").value="";$("fTechnician").value="";renderFaults();renderDashboard()}}
+function renderFaults(){$("faultList").innerHTML=read(KEYS.faults).slice().reverse().map(f=>`<div class="item"><div class="itemhead"><b>${safe(f.customer)}</b><span class="pill">${safe(f.status)}</span></div><p>${safe(f.description)}</p><small class="muted">الفني: ${safe(f.technician||"-")} | ${new Date(f.date).toLocaleDateString("ar-IQ")}</small>${f.status!=="مغلق"?` <button class="green" onclick="closeFault('${f.id}')">إغلاق العطل</button>`:""}</div>`).join("")||'<p class="muted">لا توجد أعطال.</p>'}
+function closeFault(id){const a=read(KEYS.faults),f=a.find(x=>x.id===id);if(f)f.status="مغلق";if(write(KEYS.faults,a)){renderFaults();renderDashboard()}}
+function clearTicket(){["tCustomer","tTechnician","tDescription"].forEach(k=>$(k).value="")}
+function addTicket(){const who=$("tCustomer").value.trim(),desc=$("tDescription").value.trim();if(!who||!desc){alert("أدخل المشترك وتفاصيل التذكرة");return}const c=read(KEYS.customers).find(x=>x.name===who||x.number===who),a=read(KEYS.tickets);a.push({id:uid(),number:"TK-"+Date.now().toString().slice(-8),customer:who,customer
