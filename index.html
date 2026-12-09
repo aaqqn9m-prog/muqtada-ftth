@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>مقتدى FTTH</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #f2f5fa;
+  font-family: Tahoma, Arial, sans-serif;
+  color: #182235;
+}
+
+header {
+  background: #101827;
+  color: white;
+  padding: 23px 15px;
+  text-align: center;
+}
+
+header h2 {
+  margin: 0;
+  font-size: 23px;
+}
+
+header small {
+  display: block;
+  margin-top: 8px;
+  color: #b8c6dc;
+}
+
+main {
+  max-width: 500px;
+  margin: 45px auto;
+  padding: 15px;
+}
+
+.stat {
+  background: white;
+  border-radius: 18px;
+  padding: 35px 15px;
+  text-align: center;
+  box-shadow: 0 5px 22px #15243a12;
+  border: 1px solid #e6ebf2;
+}
+
+.stat span {
+  display: block;
+  color: #718096;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.stat strong {
+  display: block;
+  margin-top: 20px;
+  color: #1769e0;
+  font-size: 55px;
+  font-weight: bold;
+}
+
+footer {
+  text-align: center;
+  color: #8290a3;
+  padding: 20px;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>مقتدى FTTH</h2>
+  <small>نظام المشتركين</small>
+</header>
+
+<main>
+  <div class="stat">
+    <span>إجمالي المشتركين</span>
+    <strong id="total">0</strong>
+  </div>
+</main>
+
+<footer>
+  مقتدى FTTH © جميع الحقوق محفوظة
+</footer>
+
+<script>
+(function() {
+  "use strict";
+
+  const KEY = "muqtada_ftth_data_v2";
+
+  function updateTotal() {
+    try {
+      const saved = localStorage.getItem(KEY);
+
+      if (!saved) {
+        document.getElementById("total").textContent = "0";
+        return;
+      }
+
+      const data = JSON.parse(saved);
+
+      const customers = Array.isArray(data.customers)
+        ? data.customers
+        : [];
+
+      document.getElementById("total").textContent =
+        customers.length.toLocaleString("en-US");
+
+    } catch (error) {
+      document.getElementById("total").textContent = "0";
+      console.error("خطأ في قراءة بيانات المشتركين", error);
+    }
+  }
+
+  updateTotal();
+
+  window.addEventListener("storage", updateTotal);
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function() {
+      navigator.serviceWorker.register("./service-worker.js")
+        .catch(function(error) {
+          console.error(error);
+        });
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
