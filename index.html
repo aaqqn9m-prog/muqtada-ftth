@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<title>مقتدى FTTH</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f2f5fa;
+ font-family:Tahoma,Arial;color:#182235
+}
+header{
+ background:#101827;color:white;
+ text-align:center;padding:23px
+}
+header h2{margin:0}
+header small{display:block;margin-top:8px;color:#b8c6dc}
+main{max-width:650px;margin:25px auto;padding:15px}
+.stat,.panel,.item{
+ background:white;border-radius:15px;
+ padding:18px;margin-bottom:15px;
+ box-shadow:0 3px 12px #15243a0b
+}
+.stat{text-align:center}
+.stat span{color:#718096;font-weight:bold}
+.stat strong{
+ display:block;font-size:48px;
+ color:#1769e0;margin-top:12px
+}
+h3{margin-top:0}
+.search{
+ width:100%;padding:13px;
+ border:1px solid #d8e0eb;
+ border-radius:10px;font:inherit;margin-bottom:15px
+}
+.item{border:1px solid #e6ebf2;cursor:pointer}
+.item:active{background:#edf4ff}
+.item-name{font-weight:bold;color:#145ac0;font-size:16px}
+.muted{color:#718096;font-size:13px;line-height:2}
+.tag{
+ display:inline-block;background:#e5f5ed;
+ color:#13774d;padding:5px 10px;
+ border-radius:20px;font-size:12px
+}
+.tag.off{background:#fee9e9;color:#b42332}
+.details{
+ background:#f7f9fc;padding:13px;
+ border-radius:10px;margin-top:12px;
+ line-height:2;font-size:14px
+}
+.details p{margin:5px 0}
+.empty{text-align:center;color:#8491a3;padding:25px}
+.hidden{display:none!important}
+a{color:#1769e0}
+footer{text-align:center;color:#8290a3;padding:25px;font-size:12px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>مقتدى FTTH</h2>
+<small>نظام عرض معلومات المشتركين</small>
+</header>
+
+<main>
+
+<div class="stat">
+<span>إجمالي المشتركين</span>
+<strong id="total">0</strong>
+</div>
+
+<div class="panel">
+<h3>قائمة المشتركين</h3>
+<input id="search" class="search"
+placeholder="ابحث عن اسم المشترك أو الهاتف أو المستخدم">
+
+<div id="customerList"></div>
+</div>
+
+</main>
+
+<footer>مقتدى FTTH © جميع الحقوق محفوظة</footer>
+
+<script>
+(function(){
+"use strict";
+
+const KEY="muqtada_ftth_data_v2";
+const $=id=>document.getElementById(id);
+
+let customers=[];
+
+function esc(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function load(){
+ try{
+  const saved=localStorage.getItem(KEY);
+  const data=saved?JSON.parse(saved):{};
+  customers=Array.isArray(data.customers)?data.customers:[];
+ }catch(e){
+  customers=[];
+ }
+ render();
+}
+
+function render(){
+ $("total").textContent=customers.length.toLocaleString("en-US");
+
+ const q=$("search").value.trim().toLowerCase();
+
+ const list=customers.filter(c=>
+  [c.name,c.phone,c.username,c.address]
+  .join(" ").toLowerCase().includes(q)
+ );
+
+ $("customerList").innerHTML=list.length?
+ list.map(c=>`
+  <div class="item" data-id="${esc(c.id)}">
+   <div class="item-name">${esc(c.name||"بدون اسم")}</div>
+   <div class="muted">
+    الهاتف: ${esc(c.phone||"—")}
+    <br>
+    الباقة: ${esc(c.plan||"—")}
+   </div>
+   <span class="tag ${c.status==="متوقف"?"off":""}">
+    ${esc(c.status||"فعال")}
+   </span>
+
+   <div class="details hidden">
+    <p><b>الاسم:</b> ${esc(c.name||"—")}</p>
+    <p><b>رقم الهاتف:</b> ${esc(c.phone||"—")}</p>
+    <p><b>اسم المستخدم:</b> ${esc(c.username||"—")}</p>
+    <p><b>الباقة:</b> ${esc(c.plan||"—")}</p>
+    <p><b>الحالة:</b> ${esc(c.status||"فعال")}</p>
+    <p><b>العنوان:</b> ${esc(c.address||"—")}</p>
+    <p><b>خط العرض:</b> ${esc(c.lat||"—")}</p>
+    <p><b>خط الطول:</b> ${esc(c.lng||"—")}</p>
+    <p><b>الملاحظات:</b> ${esc(c.notes||"—")}</p>
+    <p><b>تاريخ الإضافة:</b> ${esc(c.created||"—")}</p>
+    ${
+      c.lat&&c.lng?
+      `<p><a target="_blank" rel="noopener"
+      href="https://www.google.com/maps?q=${encodeURIComponent(c.lat+","+c.lng)}">
+      عرض موقع المشترك على الخريطة</a></p>`:""
+    }
+   </div>
+  </div>
+ `).join("")
+ :'<div class="empty">لا يوجد مشتركون</div>';
+}
+
+$("customerList").addEventListener("click",function(e){
+ const item=e.target.closest(".item");
+ if(!item)return;
+ const details=item.querySelector(".details");
+ details.classList.toggle("hidden");
+});
+
+$("search").addEventListener("input",render);
+
+window.addEventListener("storage",function(e){
+ if(e.key===KEY)load();
+});
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",function(){
+  navigator.serviceWorker.register("./service-worker.js")
+  .catch(e=>console.error(e));
+ });
+}
+
+load();
+
+})();
+</script>
+
+</body>
+</html>
