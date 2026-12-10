@@ -17,9 +17,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .card{background:rgba(12,31,57,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #2583f577;border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 8px 24px #0005}
 .total{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .total-info{display:flex;align-items:center;justify-content:space-between;gap:18px;flex:1;min-width:220px}
-.vlan-box{width:min(100%,220px)}
-.vlan-box label{margin:0 0 6px;font-weight:700;color:#72b5ff;letter-spacing:.4px}
-.vlan-box input{padding:10px 12px;border-color:#2583f5;background:#08182d}
+.vlan-box{width:min(100%,340px);display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+.vlan-field label{margin:0 0 6px;font-weight:700;color:#72b5ff;letter-spacing:.4px}
+.vlan-field input{padding:10px 12px;border-color:#2583f5;background:#08182d}
+.vlan-save{grid-column:1/-1;padding:8px 12px;font-size:13px}
+@media(max-width:520px){.total-info{flex-wrap:wrap}.vlan-box{width:100%}}
 .number{font-size:32px;font-weight:800;color:#72b5ff}
 button{border:0;border-radius:11px;padding:11px 14px;font:inherit;font-weight:700;color:white;background:var(--blue);cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}
@@ -62,8 +64,15 @@ label{display:block;color:#c6d3e5;font-size:13px;margin:12px 0 6px}
     <div class="total-info">
       <div><div class="muted">إجمالي المشتركين</div><div class="number" id="total">0</div></div>
       <div class="vlan-box">
-        <label for="vlanZone">VLAN ZONE</label>
-        <input id="vlanZone" type="text" placeholder="أدخل VLAN ZONE" autocomplete="off">
+        <div class="vlan-field">
+          <label for="zoneValue">ZONE</label>
+          <input id="zoneValue" type="text" placeholder="أدخل الزون" autocomplete="off">
+        </div>
+        <div class="vlan-field">
+          <label for="vlanValue">VLAN</label>
+          <input id="vlanValue" type="text" placeholder="أدخل الفيلان" autocomplete="off">
+        </div>
+        <button type="button" class="green vlan-save" id="saveZoneVlanBtn">حفظ الزون والفيلان</button>
       </div>
     </div>
     <button id="addBtn">＋ إضافة مشترك</button>
@@ -133,6 +142,7 @@ label{display:block;color:#c6d3e5;font-size:13px;margin:12px 0 6px}
 'use strict';
 const DATA_KEY='muqtada_ftth_data_v2';
 const VLAN_KEY='muqtada_ftth_vlan_zone_v1';
+const ZONE_KEY='muqtada_ftth_zone_value_v1';
 const DB_NAME='muqtada_ftth_photos', STORE='photos';
 const $=id=>document.getElementById(id);
 let data={customers:[],tickets:[]}, selectedId=null, pendingPhoto=null, currentPhotoId=null, gps={lat:'',lng:''};
@@ -141,7 +151,8 @@ function loadData(){
  try{
   const raw=localStorage.getItem(DATA_KEY);
   if(raw){const parsed=JSON.parse(raw);data={...parsed,customers:Array.isArray(parsed.customers)?parsed.customers:[],tickets:Array.isArray(parsed.tickets)?parsed.tickets:[]};}
-  $('vlanZone').value=localStorage.getItem(VLAN_KEY)||'';
+  $('zoneValue').value=localStorage.getItem(ZONE_KEY)||'';
+  $('vlanValue').value=localStorage.getItem(VLAN_KEY)||'';
  }catch(e){alert('تعذر قراءة البيانات المحفوظة. لم يتم حذفها.');}
 }
 function saveData(){
@@ -265,15 +276,8 @@ $('closeDetail').onclick=()=>$('detailModal').classList.add('hidden');
 $('editBtn').onclick=()=>{const c=data.customers.find(x=>x.id===selectedId);$('detailModal').classList.add('hidden');showForm(c);};
 $('deleteBtn').onclick=async()=>{const c=data.customers.find(x=>x.id===selectedId);if(!c||!confirm('هل أنت متأكد من حذف هذا المشترك؟'))return;if(c.photoId)await deletePhoto(c.photoId);data.customers=data.customers.filter(x=>x.id!==selectedId);saveData();$('detailModal').classList.add('hidden');};
 $('search').oninput=render;
-$('vlanZone').onchange=()=>{try{localStorage.setItem(VLAN_KEY,$('vlanZone').value.trim());}catch(e){alert('تعذر حفظ قيمة VLAN ZONE على هذا الجهاز.');}};
+$('saveZoneVlanBtn').onclick=()=>{try{localStorage.setItem(ZONE_KEY,$('zoneValue').value.trim());localStorage.setItem(VLAN_KEY,$('vlanValue').value.trim());alert('تم حفظ الزون والفيلان بنجاح. يمكنك تعديلهما في أي وقت ثم الضغط على حفظ.');}catch(e){alert('تعذر حفظ الزون والفيلان على هذا الجهاز.');}};
 $('ticketBtn').onclick=()=>$('ticketModal').classList.remove('hidden');
 $('closeTicket').onclick=()=>$('ticketModal').classList.add('hidden');
 $('ticketForm').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.currentTarget);data.tickets.push({id:makeId(),customer:fd.get('customer'),type:fd.get('type'),cost:fd.get('cost'),notes:fd.get('notes'),date:new Date().toLocaleString('ar-IQ')});saveData();e.currentTarget.reset();$('ticketModal').classList.add('hidden');};
-$('backupBtn').onclick=()=>{try{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='muqtada-ftth-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}catch(err){alert('تعذر إنشاء النسخة الاحتياطية: '+err.message);}};
-$('restoreBtn').onclick=()=> $('importInput').click();
-$('importInput').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const imported=JSON.parse(await file.text());if(!Array.isArray(imported.customers)||!Array.isArray(imported.tickets))throw new Error();if(!confirm('سيتم استبدال بيانات هذا الجهاز بالنسخة المختارة. هل تريد المتابعة؟'))return;const previous=data;data=imported;if(!saveData()){data=previous;return;}alert('تم استيراد البيانات. ملاحظة: صور IndexedDB لا تنتقل ضمن هذا الملف.');}catch(err){alert('ملف النسخة الاحتياطية غير صالح.');}e.target.value='';};
-loadData();render();
-})();
-</script>
-</body>
-</html>
+$('backupBtn').onclick=()=>{try{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='muqtada-ftth-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url
