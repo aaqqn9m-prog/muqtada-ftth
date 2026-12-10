@@ -15,12 +15,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .brand{font-size:23px;font-weight:800}
 .sub{font-size:12px;color:var(--muted)}
 .card{background:rgba(12,31,57,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #2583f577;border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 8px 24px #0005}
-.total{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.total-info{display:flex;align-items:center;gap:16px;flex:1;min-width:220px;flex-wrap:wrap}
+.total{display:flex;align-items:center;justify-content:space-between}
 .number{font-size:32px;font-weight:800;color:#72b5ff}
-.vlan-fields{display:grid;grid-template-columns:repeat(2,minmax(110px,1fr));gap:8px;flex:1;min-width:220px;max-width:430px}
-.vlan-fields label{margin:0 0 5px;color:#72b5ff;font-weight:700}
-.vlan-fields input{padding:9px 10px;background:#08182d;border-color:#2583f5}
 button{border:0;border-radius:11px;padding:11px 14px;font:inherit;font-weight:700;color:white;background:var(--blue);cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}
 button.secondary{background:#34445c}
@@ -49,7 +45,7 @@ label{display:block;color:#c6d3e5;font-size:13px;margin:12px 0 6px}
 .modalbox{width:min(100%,650px);background:#101e34;border:1px solid #2583f5;border-radius:18px;padding:16px;margin:auto;box-shadow:0 18px 55px #0009}
 .notice{font-size:12px;color:var(--muted);line-height:1.7}
 .empty{text-align:center;color:var(--muted);padding:25px}
-@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.wrap{padding:12px}.brand{font-size:20px}.total-info{min-width:100%}.vlan-fields{min-width:100%;max-width:none}}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.wrap{padding:12px}.brand{font-size:20px}}
 </style>
 </head>
 <body>
@@ -59,13 +55,7 @@ label{display:block;color:#c6d3e5;font-size:13px;margin:12px 0 6px}
     <div class="actions"><button class="secondary small" id="backupBtn">نسخ احتياطي</button><button class="secondary small" id="restoreBtn" type="button">استعادة نسخة</button></div>
   </header>
   <section class="card total">
-    <div class="total-info">
-      <div><div class="muted">إجمالي المشتركين</div><div class="number" id="total">0</div></div>
-      <div class="vlan-fields">
-        <div><label for="zoneValue">ZONE</label><input id="zoneValue" type="text" placeholder="أدخل ZONE" autocomplete="off"></div>
-        <div><label for="vlanValue">VLAN</label><input id="vlanValue" type="text" placeholder="أدخل VLAN" autocomplete="off"></div>
-      </div>
-    </div>
+    <div><div class="muted">إجمالي المشتركين</div><div class="number" id="total">0</div></div>
     <button id="addBtn">＋ إضافة مشترك</button>
   </section>
   <input class="search" id="search" placeholder="ابحث بالاسم أو الهاتف أو العنوان أو الزون أو الكابينة...">
@@ -132,7 +122,6 @@ label{display:block;color:#c6d3e5;font-size:13px;margin:12px 0 6px}
 (() => {
 'use strict';
 const DATA_KEY='muqtada_ftth_data_v2';
-const SETTINGS_KEY='muqtada_ftth_zone_vlan_v1';
 const DB_NAME='muqtada_ftth_photos', STORE='photos';
 const $=id=>document.getElementById(id);
 let data={customers:[],tickets:[]}, selectedId=null, pendingPhoto=null, currentPhotoId=null, gps={lat:'',lng:''};
@@ -141,15 +130,7 @@ function loadData(){
  try{
   const raw=localStorage.getItem(DATA_KEY);
   if(raw){const parsed=JSON.parse(raw);data={...parsed,customers:Array.isArray(parsed.customers)?parsed.customers:[],tickets:Array.isArray(parsed.tickets)?parsed.tickets:[]};}
-  const settings=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}');
-  $('zoneValue').value=settings.zone||'';
-  $('vlanValue').value=settings.vlan||'';
  }catch(e){alert('تعذر قراءة البيانات المحفوظة. لم يتم حذفها.');}
-}
-function saveZoneVlan(){
- try{
-  localStorage.setItem(SETTINGS_KEY,JSON.stringify({zone:$('zoneValue').value.trim(),vlan:$('vlanValue').value.trim()}));
- }catch(e){alert('تعذر حفظ قيم ZONE وVLAN على هذا الجهاز.');}
 }
 function saveData(){
  try{
@@ -260,9 +241,11 @@ async function showDetails(id){
  $('detailContent').innerHTML=`${src?`<img class="detail-photo" src="${src}" alt="صورة المنزل">`:''}
  <div class="rowline"><b>اسم المشترك:</b> ${esc(c.name)}</div>
  <div class="rowline"><b>رقم الهاتف:</b> ${esc(c.phone||'—')}</div>
+ <div class="rowline"><b>اسم المستخدم:</b> ${esc(c.username||'—')}</div>
  <div class="rowline"><b>رقم الزون:</b> ${esc(c.zone||'—')}</div>
  <div class="rowline"><b>رقم الكابينة:</b> ${esc(c.cabinet||'—')}</div>
  <div class="rowline"><b>العنوان / المنطقة:</b> ${esc(c.address||'—')}</div>
+ <div class="rowline"><b>ملاحظات:</b> ${esc(c.notes||'—')}</div>
  <div class="rowline"><b>الموقع:</b> ${c.lat&&c.lng?`<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${encodeURIComponent(c.lat+','+c.lng)}" style="color:#72b5ff">فتح على الخريطة</a>`:'—'}</div>`;
  $('detailModal').classList.remove('hidden');
 }
@@ -270,11 +253,14 @@ $('closeDetail').onclick=()=>$('detailModal').classList.add('hidden');
 $('editBtn').onclick=()=>{const c=data.customers.find(x=>x.id===selectedId);$('detailModal').classList.add('hidden');showForm(c);};
 $('deleteBtn').onclick=async()=>{const c=data.customers.find(x=>x.id===selectedId);if(!c||!confirm('هل أنت متأكد من حذف هذا المشترك؟'))return;if(c.photoId)await deletePhoto(c.photoId);data.customers=data.customers.filter(x=>x.id!==selectedId);saveData();$('detailModal').classList.add('hidden');};
 $('search').oninput=render;
-$('zoneValue').onchange=saveZoneVlan;
-$('vlanValue').onchange=saveZoneVlan;
 $('ticketBtn').onclick=()=>$('ticketModal').classList.remove('hidden');
 $('closeTicket').onclick=()=>$('ticketModal').classList.add('hidden');
 $('ticketForm').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.currentTarget);data.tickets.push({id:makeId(),customer:fd.get('customer'),type:fd.get('type'),cost:fd.get('cost'),notes:fd.get('notes'),date:new Date().toLocaleString('ar-IQ')});saveData();e.currentTarget.reset();$('ticketModal').classList.add('hidden');};
 $('backupBtn').onclick=()=>{try{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='muqtada-ftth-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}catch(err){alert('تعذر إنشاء النسخة الاحتياطية: '+err.message);}};
 $('restoreBtn').onclick=()=> $('importInput').click();
-$('importInput').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const imported=JSON.parse(await file.text());if(!Array.isArray(imported.customers)||!Array.isArray(imported.tickets))throw new Error();if(!confirm('سيتم استبدال بيانات هذا الجهاز بالنسخة المختارة. هل تريد المتابع
+$('importInput').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const imported=JSON.parse(await file.text());if(!Array.isArray(imported.customers)||!Array.isArray(imported.tickets))throw new Error();if(!confirm('سيتم استبدال بيانات هذا الجهاز بالنسخة المختارة. هل تريد المتابعة؟'))return;const previous=data;data=imported;if(!saveData()){data=previous;return;}alert('تم استيراد البيانات. ملاحظة: صور IndexedDB لا تنتقل ضمن هذا الملف.');}catch(err){alert('ملف النسخة الاحتياطية غير صالح.');}e.target.value='';};
+loadData();render();
+})();
+</script>
+</body>
+</html>
