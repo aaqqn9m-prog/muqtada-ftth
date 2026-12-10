@@ -1,0 +1,590 @@
+
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>مقتدى FTTH</title>
+<style>
+:root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#293951;--txt:#eef4ff;--muted:#a8b6ca;--blue:#2583f5;--green:#19a875;--red:#e45454}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#0b1220,#101b2c);color:var(--txt);font-family:system-ui,Tahoma,Arial,sans-serif}
+.wrap{max-width:850px;margin:auto;padding:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 18px}
+.brand{font-size:23px;font-weight:800}.sub{font-size:12px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 8px 24px #0002}
+.total{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:center}
+.stat{min-width:0}.number{font-size:30px;font-weight:800;color:#72b5ff}
+.stat small{color:var(--muted);font-size:12px}
+button{border:0;border-radius:11px;padding:11px 14px;font:inherit;font-weight:700;color:white;background:var(--blue);cursor:pointer}
+button.secondary{background:#34445c}button.green{background:var(--green)}button.red{background:var(--red)}button.small{padding:7px 10px;font-size:13px}
+button:disabled{opacity:.5}
+input,textarea,select{width:100%;background:#0c1626;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#4c9bff}
+label{display:block;color:#c6d3e5;font-size:13px;margin:12px 0 6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.search{margin:12px 0}
+.customer{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+.customer strong{display:block}.customer small{color:var(--muted)}
+.avatar{width:48px;height:48px;border-radius:12px;object-fit:cover;background:#24344d;flex:none}
+.person{display:flex;align-items:center;gap:11px;min-width:0}
+.person>div{min-width:0}.person strong{overflow-wrap:anywhere}
+.hidden{display:none!important}.muted{color:var(--muted)}
+.detail-photo{width:100%;max-height:300px;object-fit:cover;border-radius:13px;margin:8px 0}
+.rowline{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.rowline:last-child{border:0}
+.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto;z-index:5}
+.modalbox{width:min(100%,650px);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:auto}
+.notice{font-size:12px;color:var(--muted);line-height:1.7}
+.empty{text-align:center;color:var(--muted);padding:25px}
+.management-list{margin-top:10px}
+.manage-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.manage-item:last-child{border:0}
+.manage-item .actions{margin:0}
+@media(max-width:520px){
+.wrap{padding:12px}.brand{font-size:20px}
+.total{grid-template-columns:1fr 1fr}
+.number{font-size:26px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div><div class="brand">مقتدى FTTH</div><div class="sub">إدارة المشتركين والصيانة</div></div>
+ <div class="actions">
+  <button class="secondary small" id="backupBtn">نسخ احتياطي</button>
+  <button class="secondary small" id="restoreBtn" type="button">استعادة نسخة</button>
+ </div>
+</header>
+
+<section class="card total">
+ <div class="stat">
+  <div class="muted">إجمالي المشتركين</div>
+  <div class="number" id="total">0</div>
+ </div>
+ <div class="stat">
+  <div class="muted">إجمالي الزونات</div>
+  <div class="number" id="zoneTotal">0</div>
+ </div>
+ <div class="stat">
+  <div class="muted">إجمالي VLAN</div>
+  <div class="number" id="vlanTotal">0</div>
+ </div>
+ <div class="actions" style="grid-column:1/-1">
+  <button id="addBtn">＋ إضافة مشترك</button>
+  <button class="green" id="manageBtn">＋ إدارة الزونات و VLAN</button>
+ </div>
+</section>
+
+<input class="search" id="search" placeholder="ابحث بالاسم أو الهاتف أو العنوان أو الزون أو الكابينة أو VLAN...">
+
+<section class="card">
+ <div id="customerList"><div class="empty">لا يوجد مشتركون حالياً</div></div>
+</section>
+
+<section class="card">
+ <strong>التذاكر والصيانة</strong>
+ <div class="actions"><button class="secondary small" id="ticketBtn">＋ إضافة تذكرة</button></div>
+ <div id="ticketList" class="muted" style="margin-top:10px"></div>
+</section>
+
+<div class="notice">ملاحظة: تُحفظ البيانات والصور على هذا الجهاز والمتصفح. استخدم النسخ الاحتياطي لنقل البيانات إلى جهاز آخر.</div>
+</div>
+
+<!-- نافذة إدارة الزونات و VLAN -->
+<div class="modal hidden" id="manageModal">
+ <div class="modalbox">
+  <div class="top"><strong>إدارة الزونات و VLAN</strong><button class="secondary small" id="closeManage">إغلاق</button></div>
+
+  <div class="card">
+   <strong>إضافة زون</strong>
+   <form id="zoneForm">
+    <input type="hidden" name="editId">
+    <label>رقم الزون</label>
+    <input name="number" placeholder="مثال: 101" required>
+    <label>اسم الزون</label>
+    <input name="name" placeholder="مثال: زون الجريخي" required>
+    <div class="actions">
+     <button class="green" type="submit" id="zoneSaveBtn">حفظ الزون</button>
+     <button class="secondary" type="button" id="zoneCancel">إلغاء التعديل</button>
+    </div>
+   </form>
+   <div class="management-list" id="zoneList"></div>
+  </div>
+
+  <div class="card">
+   <strong>إضافة VLAN</strong>
+   <form id="vlanForm">
+    <input type="hidden" name="editId">
+    <label>رقم VLAN</label>
+    <input name="number" type="number" min="1" max="4094" placeholder="مثال: 100" required>
+    <label>اسم VLAN</label>
+    <input name="name" placeholder="مثال: VLAN المشتركين" required>
+    <div class="actions">
+     <button class="green" type="submit" id="vlanSaveBtn">حفظ VLAN</button>
+     <button class="secondary" type="button" id="vlanCancel">إلغاء التعديل</button>
+    </div>
+   </form>
+   <div class="management-list" id="vlanList"></div>
+  </div>
+  <div class="notice">يمكنك إضافة أكثر من زون وأكثر من VLAN، ثم اختيارها عند إضافة أو تعديل المشترك.</div>
+ </div>
+</div>
+
+<!-- إضافة وتعديل مشترك -->
+<div class="modal hidden" id="formModal">
+ <div class="modalbox">
+  <div class="top"><strong id="formTitle">إضافة مشترك</strong><button class="secondary small" id="closeForm">إغلاق</button></div>
+  <form id="customerForm">
+   <input type="hidden" name="id">
+   <label>اسم المشترك *</label>
+   <input name="name" required>
+   <div class="grid">
+    <div><label>رقم الهاتف</label><input name="phone" inputmode="tel"></div>
+    <div><label>اسم المستخدم</label><input name="username"></div>
+    <div><label>الزون</label><select name="zone" id="customerZone"><option value="">بدون زون</option></select></div>
+    <div><label>VLAN</label><select name="vlan" id="customerVlan"><option value="">بدون VLAN</option></select></div>
+    <div><label>رقم الكابينة</label><input name="cabinet" placeholder="رقم الكابينة"></div>
+   </div>
+   <label>العنوان / المنطقة</label><input name="address">
+   <label>ملاحظات</label><textarea name="notes" rows="3"></textarea>
+   <label>صورة المنزل</label><input type="file" id="photoInput" accept="image/*" capture="environment">
+   <img id="photoPreview" class="detail-photo hidden" alt="معاينة صورة المنزل">
+   <div class="actions">
+    <button type="button" class="secondary" id="locationBtn">تحديد موقعي GPS</button>
+    <button type="button" class="secondary hidden" id="removePhotoBtn">إزالة الصورة</button>
+   </div>
+   <div class="notice" id="gpsText"></div>
+   <div class="actions">
+    <button type="submit" class="green">حفظ المشترك</button>
+    <button type="button" class="secondary" id="cancelForm">إلغاء</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<div class="modal hidden" id="detailModal">
+ <div class="modalbox">
+  <div class="top"><strong>تفاصيل المشترك</strong><button class="secondary small" id="closeDetail">إغلاق</button></div>
+  <div id="detailContent"></div>
+  <div class="actions"><button id="editBtn">تعديل</button><button class="red" id="deleteBtn">حذف المشترك</button></div>
+ </div>
+</div>
+
+<div class="modal hidden" id="ticketModal">
+ <div class="modalbox">
+  <div class="top"><strong>إضافة تذكرة صيانة</strong><button class="secondary small" id="closeTicket">إغلاق</button></div>
+  <form id="ticketForm">
+   <label>اسم المشترك</label><input name="customer" required>
+   <label>نوع الصيانة</label><input name="type" placeholder="مثال: نقل اشتراك + تصفية فات">
+   <label>أجور العمل</label><input name="cost" placeholder="مثال: 10000">
+   <label>ملاحظات</label><textarea name="notes" rows="3"></textarea>
+   <div class="actions"><button class="green">حفظ التذكرة</button></div>
+  </form>
+ </div>
+</div>
+
+<input type="file" id="importInput" accept="application/json" class="hidden">
+
+<script>
+(()=>{
+'use strict';
+
+const DATA_KEY='muqtada_ftth_data_v2';
+const DB_NAME='muqtada_ftth_photos',STORE='photos';
+const $=id=>document.getElementById(id);
+
+let data={customers:[],tickets:[],zones:[],vlans:[]};
+let selectedId=null,pendingPhoto=null,currentPhotoId=null;
+let gps={lat:'',lng:''};
+
+function loadData(){
+ try{
+  const raw=localStorage.getItem(DATA_KEY);
+  if(raw){
+   const parsed=JSON.parse(raw);
+   data={
+    ...parsed,
+    customers:Array.isArray(parsed.customers)?parsed.customers:[],
+    tickets:Array.isArray(parsed.tickets)?parsed.tickets:[],
+    zones:Array.isArray(parsed.zones)?parsed.zones:[],
+    vlans:Array.isArray(parsed.vlans)?parsed.vlans:[]
+   };
+  }
+ }catch(e){alert('تعذر قراءة البيانات المحفوظة. لم يتم حذفها.');}
+}
+
+function saveData(){
+ try{
+  const payload=JSON.stringify(data);
+  localStorage.setItem(DATA_KEY,payload);
+  if(localStorage.getItem(DATA_KEY)!==payload)throw new Error('لم تتطابق البيانات بعد الحفظ');
+  render();
+  renderManagement();
+  return true;
+ }catch(err){
+  console.error(err);
+  alert('فشل حفظ البيانات: '+err.message);
+  return false;
+ }
+}
+
+function makeId(){
+ return 'c_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
+}
+
+function esc(v){
+ return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
+}
+
+function getZoneLabel(value){
+ if(!value)return '—';
+ const z=data.zones.find(x=>String(x.number)===String(value));
+ return z?z.number+' - '+z.name:value;
+}
+
+function getVlanLabel(value){
+ if(!value)return '—';
+ const v=data.vlans.find(x=>String(x.number)===String(value));
+ return v?v.number+' - '+v.name:value;
+}
+
+function fillCustomerSelects(c=null){
+ const zone=$('customerZone'),vlan=$('customerVlan');
+ const oldZone=String(c?.zone||''),oldVlan=String(c?.vlan||'');
+
+ zone.innerHTML='<option value="">بدون زون</option>';
+ data.zones.forEach(z=>{
+  zone.add(new Option(z.number+' - '+z.name,String(z.number)));
+ });
+
+ if(oldZone&&!data.zones.some(z=>String(z.number)===oldZone)){
+  zone.add(new Option(oldZone+' (قيمة قديمة)',oldZone));
+ }
+ zone.value=oldZone;
+
+ vlan.innerHTML='<option value="">بدون VLAN</option>';
+ data.vlans.forEach(v=>{
+  vlan.add(new Option(v.number+' - '+v.name,String(v.number)));
+ });
+
+ if(oldVlan&&!data.vlans.some(v=>String(v.number)===oldVlan)){
+  vlan.add(new Option(oldVlan+' (قيمة قديمة)',oldVlan));
+ }
+ vlan.value=oldVlan;
+}
+
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(DB_NAME,1);
+  req.onupgradeneeded=()=>{
+   const db=req.result;
+   if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE);
+  };
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+
+function setKeyPathValue(obj,path,value){
+ const parts=String(path).split('.');
+ let target=obj;
+ for(let i=0;i<parts.length-1;i++){
+  target[parts[i]]=target[parts[i]]||{};
+  target=target[parts[i]];
+ }
+ target[parts[parts.length-1]]=value;
+}
+
+async function putPhoto(id,blob){
+ const db=await openDB();
+ return new Promise((resolve,reject)=>{
+  let tx;
+  try{
+   tx=db.transaction(STORE,'readwrite');
+   const store=tx.objectStore(STORE),kp=store.keyPath;
+   let record=blob;
+   if(kp!==null){
+    record={photo:blob,blob:blob};
+    if(Array.isArray(kp))kp.forEach((path,i)=>setKeyPathValue(record,path,i===0?id:id+'_'+i));
+    else setKeyPathValue(record,kp,id);
+   }
+   if(kp===null)store.put(record,id);
+   else store.put(record);
+  }catch(err){db.close();reject(err);return;}
+  tx.oncomplete=()=>{db.close();resolve();};
+  tx.onerror=()=>{const err=tx.error;db.close();reject(err||new Error('فشل حفظ الصورة'));};
+  tx.onabort=()=>{const err=tx.error;db.close();reject(err||new Error('تم إلغاء حفظ الصورة'));};
+ });
+}
+
+async function getPhoto(id){
+ if(!id)return null;
+ try{
+  const db=await openDB();
+  return await new Promise((resolve,reject)=>{
+   const tx=db.transaction(STORE,'readonly');
+   const req=tx.objectStore(STORE).get(id);
+   req.onsuccess=()=>{
+    const v=req.result;
+    db.close();
+    resolve(v instanceof Blob?v:(v?.blob||v?.photo||v?.image||null));
+   };
+   req.onerror=()=>{const err=req.error;db.close();reject(err);};
+  });
+ }catch(e){console.warn(e);return null;}
+}
+
+async function deletePhoto(id){
+ if(!id)return;
+ try{
+  const db=await openDB();
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction(STORE,'readwrite');
+   tx.objectStore(STORE).delete(id);
+   tx.oncomplete=resolve;
+   tx.onerror=()=>reject(tx.error);
+  });
+  db.close();
+ }catch(e){}
+}
+
+function imageUrl(blob){return blob?URL.createObjectURL(blob):'';}
+
+async function render(){
+ $('total').textContent=data.customers.length;
+ $('zoneTotal').textContent=data.zones.length;
+ $('vlanTotal').textContent=data.vlans.length;
+
+ const q=$('search').value.trim().toLowerCase();
+
+ const list=data.customers.filter(c=>
+  [c.name,c.phone,c.username,c.address,c.zone,c.vlan,c.cabinet]
+  .join(' ').toLowerCase().includes(q)
+ );
+
+ if(!list.length){
+  $('customerList').innerHTML='<div class="empty">لا توجد نتائج</div>';
+ }else{
+  $('customerList').innerHTML=list.map(c=>`
+   <div class="customer rowline" data-id="${esc(c.id)}">
+    <div class="person">
+     <img class="avatar" data-photo="${esc(c.id)}" alt="">
+     <div>
+      <strong>${esc(c.name||'بدون اسم')}</strong>
+      <small>زون: ${esc(getZoneLabel(c.zone))}</small><br>
+      <small>VLAN: ${esc(getVlanLabel(c.vlan))} | كابينة: ${esc(c.cabinet||'—')}</small><br>
+      <small>${esc(c.phone||c.address||'')}</small>
+     </div>
+    </div>
+    <span>›</span>
+   </div>`).join('');
+
+  for(const c of list){
+   const img=document.querySelector(`[data-photo="${CSS.escape(String(c.id))}"]`);
+   if(img){
+    const blob=await getPhoto(c.photoId);
+    if(blob)img.src=imageUrl(blob);
+    else if(c.photo&&c.photo.startsWith('data:image'))img.src=c.photo;
+   }
+  }
+
+  document.querySelectorAll('.customer').forEach(el=>{
+   el.addEventListener('click',()=>showDetails(el.dataset.id));
+  });
+ }
+
+ $('ticketList').innerHTML=data.tickets.length?
+  data.tickets.slice().reverse().map(t=>`
+   <div class="rowline">
+    <b>${esc(t.customer)}</b><br>
+    <span>${esc(t.type||'صيانة')}</span> — ${esc(t.cost||'')}<br>
+    <small class="muted">${esc(t.date||'')}</small>
+   </div>`).join(''):'لا توجد تذاكر.';
+}
+
+/* إدارة الزونات و VLAN */
+
+function renderManagement(){
+ $('zoneList').innerHTML=data.zones.length?
+  data.zones.map(z=>`
+   <div class="manage-item">
+    <div><b>${esc(z.number)}</b> - ${esc(z.name)}</div>
+    <div class="actions">
+     <button class="small" data-edit-zone="${esc(z.id)}">تعديل</button>
+     <button class="red small" data-delete-zone="${esc(z.id)}">حذف</button>
+    </div>
+   </div>`).join(''):'<div class="empty">لا توجد زونات مضافة</div>';
+
+ $('vlanList').innerHTML=data.vlans.length?
+  data.vlans.map(v=>`
+   <div class="manage-item">
+    <div><b>${esc(v.number)}</b> - ${esc(v.name)}</div>
+    <div class="actions">
+     <button class="small" data-edit-vlan="${esc(v.id)}">تعديل</button>
+     <button class="red small" data-delete-vlan="${esc(v.id)}">حذف</button>
+    </div>
+   </div>`).join(''):'<div class="empty">لا توجد VLAN مضافة</div>';
+}
+
+function resetZoneForm(){
+ $('zoneForm').reset();
+ $('zoneForm').elements.editId.value='';
+ $('zoneSaveBtn').textContent='حفظ الزون';
+}
+function resetVlanForm(){
+ $('vlanForm').reset();
+ $('vlanForm').elements.editId.value='';
+ $('vlanSaveBtn').textContent='حفظ VLAN';
+}
+
+$('manageBtn').onclick=()=>{
+ renderManagement();
+ $('manageModal').classList.remove('hidden');
+};
+$('closeManage').onclick=()=>{
+ $('manageModal').classList.add('hidden');
+ resetZoneForm();
+ resetVlanForm();
+};
+$('zoneCancel').onclick=resetZoneForm;
+$('vlanCancel').onclick=resetVlanForm;
+
+$('zoneForm').onsubmit=e=>{
+ e.preventDefault();
+ const f=e.currentTarget;
+ const id=f.elements.editId.value;
+ const number=f.elements.number.value.trim();
+ const name=f.elements.name.value.trim();
+
+ if(data.zones.some(z=>String(z.number)===number&&z.id!==id)){
+  alert('رقم الزون موجود مسبقاً');
+  return;
+ }
+
+ if(id){
+  const z=data.zones.find(x=>x.id===id);
+  if(z){z.number=number;z.name=name;}
+ }else{
+  data.zones.push({id:makeId(),number,name});
+ }
+
+ if(saveData()){
+  resetZoneForm();
+  alert('تم حفظ الزون');
+ }
+};
+
+$('vlanForm').onsubmit=e=>{
+ e.preventDefault();
+ const f=e.currentTarget;
+ const id=f.elements.editId.value;
+ const number=f.elements.number.value.trim();
+ const name=f.elements.name.value.trim();
+
+ if(Number(number)<1||Number(number)>4094){
+  alert('رقم VLAN يجب أن يكون بين 1 و4094');
+  return;
+ }
+
+ if(data.vlans.some(v=>String(v.number)===number&&v.id!==id)){
+  alert('رقم VLAN موجود مسبقاً');
+  return;
+ }
+
+ if(id){
+  const v=data.vlans.find(x=>x.id===id);
+  if(v){v.number=number;v.name=name;}
+ }else{
+  data.vlans.push({id:makeId(),number,name});
+ }
+
+ if(saveData()){
+  resetVlanForm();
+  alert('تم حفظ VLAN');
+ }
+};
+
+$('zoneList').onclick=e=>{
+ const edit=e.target.closest('[data-edit-zone]');
+ const del=e.target.closest('[data-delete-zone]');
+
+ if(edit){
+  const z=data.zones.find(x=>x.id===edit.dataset.editZone);
+  if(!z)return;
+  const f=$('zoneForm');
+  f.elements.editId.value=z.id;
+  f.elements.number.value=z.number;
+  f.elements.name.value=z.name;
+  $('zoneSaveBtn').textContent='تحديث الزون';
+ }
+
+ if(del){
+  const id=del.dataset.deleteZone;
+  const z=data.zones.find(x=>x.id===id);
+  if(!z)return;
+  const used=data.customers.some(c=>String(c.zone)===String(z.number));
+  if(used){
+   alert('لا يمكن حذف هذا الزون لأنه مرتبط بمشتركين. غيّر زون المشتركين أولاً.');
+   return;
+  }
+  if(!confirm('هل تريد حذف الزون؟'))return;
+  data.zones=data.zones.filter(x=>x.id!==id);
+  saveData();
+ }
+};
+
+$('vlanList').onclick=e=>{
+ const edit=e.target.closest('[data-edit-vlan]');
+ const del=e.target.closest('[data-delete-vlan]');
+
+ if(edit){
+  const v=data.vlans.find(x=>x.id===edit.dataset.editVlan);
+  if(!v)return;
+  const f=$('vlanForm');
+  f.elements.editId.value=v.id;
+  f.elements.number.value=v.number;
+  f.elements.name.value=v.name;
+  $('vlanSaveBtn').textContent='تحديث VLAN';
+ }
+
+ if(del){
+  const id=del.dataset.deleteVlan;
+  const v=data.vlans.find(x=>x.id===id);
+  if(!v)return;
+  const used=data.customers.some(c=>String(c.vlan)===String(v.number));
+  if(used){
+   alert('لا يمكن حذف VLAN لأنها مرتبطة بمشتركين. غيّر VLAN المشتركين أولاً.');
+   return;
+  }
+  if(!confirm('هل تريد حذف VLAN؟'))return;
+  data.vlans=data.vlans.filter(x=>x.id!==id);
+  saveData();
+ }
+};
+
+/* المشتركين */
+
+function showForm(c=null){
+ $('customerForm').reset();
+ pendingPhoto=null;
+ currentPhotoId=c?.photoId||null;
+ gps={lat:c?.lat||'',lng:c?.lng||''};
+
+ $('formTitle').textContent=c?'تعديل بيانات المشترك':'إضافة مشترك';
+
+ const f=$('customerForm');
+ if(c){
+  for(const key of ['id','name','phone','username','cabinet','address','notes']){
+   f.elements[key].value=c[key]??'';
+  }
+ }
+ fillCustomerSelects(c);
+
+ $('photoPreview').classList.add('hidden');
+ $('removePhotoBtn').classList.toggle('hidden',!currentPhotoId&&!c?.photo);
+ $('gpsText').textContent=gps.lat&&gps.lng?
+  `الموقع: ${gps.lat}, ${gps.l
