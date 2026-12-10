@@ -1,0 +1,674 @@
+‏
+‏<!DOCTYPE html>
+‏<html lang="ar" dir="rtl">
+‏<head>
+‏<meta charset="UTF-8">
+‏<meta name="viewport" content="width=device-width, initial-scale=1">
+‏<meta name="theme-color" content="#101827">
+‏<link rel="manifest" href="./manifest.json">
+‏<link rel="icon" href="./icon-192.png">
+‏<link rel="apple-touch-icon" href="./icon-192.png">
+‏<title>مقتدى FTTH</title>
+‏
+‏<style>
+‏*{box-sizing:border-box}
+‏body{margin:0;background:#f2f5fa;font-family:Tahoma,Arial;color:#182235}
+‏header{background:#101827;color:white;text-align:center;padding:22px}
+‏header h2{margin:0;font-size:23px}
+‏header small{display:block;margin-top:8px;color:#b8c6dc}
+‏main{max-width:700px;margin:22px auto;padding:12px}
+‏.stat,.panel,.item{background:white;border-radius:15px;padding:17px;margin-bottom:15px;box-shadow:0 3px 12px #15243a0b}
+‏.stat{text-align:center}
+‏.stat span{color:#718096;font-weight:bold}
+‏.stat strong{display:block;font-size:48px;color:#1769e0;margin-top:10px}
+‏h3{margin:0 0 15px}
+‏.search,input,select,textarea{
+‏width:100%;padding:12px;border:1px solid #d8e0eb;
+‏border-radius:9px;font:inherit;background:white;margin:5px 0 12px
+‏}
+‏textarea{min-height:75px}
+‏label{font-size:13px;font-weight:bold}
+‏.btn{border:0;border-radius:9px;padding:12px 15px;background:#1769e0;color:white;font:inherit;font-weight:bold;cursor:pointer;margin:4px 2px}
+‏.btn.green{background:#159b68}
+‏.btn.red{background:#dc3545}
+‏.btn.gray{background:#64748b}
+‏.add-btn{width:100%;font-size:16px;padding:15px}
+‏.item{border:1px solid #e6ebf2}
+‏.item-name{font-weight:bold;color:#145ac0;font-size:16px;cursor:pointer}
+‏.muted{color:#718096;font-size:13px;line-height:2}
+‏.tag{display:inline-block;background:#e5f5ed;color:#13774d;padding:5px 10px;border-radius:20px;font-size:12px}
+‏.tag.off{background:#fee9e9;color:#b42332}
+‏.details{background:#f7f9fc;padding:13px;border-radius:10px;margin-top:12px;line-height:2;font-size:14px}
+‏.details p{margin:5px 0}
+‏.hidden{display:none!important}
+‏.empty{text-align:center;color:#8491a3;padding:25px}
+‏.modal{position:fixed;inset:0;background:#0c1729b5;z-index:10;display:flex;align-items:center;justify-content:center;padding:12px}
+‏.modal-box{background:white;width:100%;max-width:550px;max-height:94vh;overflow:auto;border-radius:16px;padding:18px}
+‏.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+‏.close{border:0;background:#edf1f7;border-radius:8px;padding:9px 12px;cursor:pointer}
+‏.row{display:flex;gap:8px}
+‏.row>div{flex:1;min-width:0}
+‏.photo{width:100%;max-height:320px;object-fit:cover;border-radius:12px;margin:10px 0}
+‏.photo-preview{width:100%;max-height:250px;object-fit:cover;border-radius:12px;margin:8px 0}
+‏.photo-empty{padding:25px;text-align:center;background:#eaf0f8;border-radius:12px;color:#718096;margin:10px 0}
+‏.photo-actions{display:flex;gap:5px;flex-wrap:wrap}
+‏hr{border:0;border-top:1px solid #e5eaf0;margin:15px 0}
+‏footer{text-align:center;color:#8290a3;padding:20px;font-size:12px}
+‏</style>
+‏</head>
+‏
+‏<body>
+‏
+‏<header>
+‏<h2>مقتدى FTTH</h2>
+‏<small>نظام إدارة وعرض المشتركين</small>
+‏</header>
+‏
+‏<main>
+‏
+‏<div class="stat">
+‏<span>إجمالي المشتركين</span>
+‏<strong id="total">0</strong>
+‏</div>
+‏
+‏<div class="panel">
+‏<button class="btn add-btn" id="addBtn">+ إضافة مشترك جديد</button>
+‏</div>
+‏
+‏<div class="panel">
+‏<h3>قائمة المشتركين</h3>
+‏<input id="search" class="search"
+‏placeholder="ابحث بالاسم أو الهاتف أو اسم المستخدم">
+‏<div id="customerList"></div>
+‏</div>
+‏
+‏</main>
+‏
+‏<div id="modal" class="modal hidden">
+‏<div class="modal-box">
+‏<div class="modal-head">
+‏<h3 id="modalTitle">بيانات المشترك</h3>
+‏<button class="close" id="closeBtn">إغلاق ✕</button>
+‏</div>
+‏<div id="modalContent"></div>
+‏</div>
+‏</div>
+‏
+‏<footer>مقتدى FTTH © جميع الحقوق محفوظة</footer>
+‏
+‏<script>
+‏(function(){
+‏"use strict";
+‏
+‏const KEY="muqtada_ftth_data_v2";
+‏const DB_NAME="muqtada_ftth_photos";
+‏const STORE="photos";
+‏
+‏const $=id=>document.getElementById(id);
+‏
+‏let data={customers:[],tickets:[]};
+‏let photoData=null;
+‏let photoRemoved=false;
+‏let editingId=null;
+‏let openId=null;
+‏let db=null;
+‏
+‏function esc(v){
+‏return String(v??"").replace(/[&<>"']/g,c=>({
+‏"&":"&amp;","<":"&lt;",">":"&gt;",
+‏'"':"&quot;","'":"&#39;"
+‏}[c]));
+‏}
+‏
+‏function makeId(){
+‏return Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+‏}
+‏
+‏function dateNow(){
+‏return new Date().toLocaleString("ar-IQ");
+‏}
+‏
+‏/* قاعدة بيانات الصور */
+‏
+‏function openDatabase(){
+‏return new Promise((resolve,reject)=>{
+‏if(!window.indexedDB){
+‏reject(new Error("المتصفح لا يدعم تخزين الصور"));
+‏return;
+‏}
+‏
+‏const request=indexedDB.open(DB_NAME,1);
+‏
+‏request.onupgradeneeded=function(){
+‏const database=request.result;
+‏if(!database.objectStoreNames.contains(STORE)){
+‏database.createObjectStore(STORE,{keyPath:"id"});
+‏}
+‏};
+‏
+‏request.onsuccess=function(){
+‏db=request.result;
+‏resolve(db);
+‏};
+‏
+‏request.onerror=function(){
+‏reject(request.error);
+‏};
+‏});
+‏}
+‏
+‏function savePhoto(id,src){
+‏return new Promise((resolve,reject)=>{
+‏if(!db){reject(new Error("قاعدة الصور غير متاحة"));return;}
+‏const tx=db.transaction(STORE,"readwrite");
+‏tx.objectStore(STORE).put({id:id,src:src});
+‏tx.oncomplete=()=>resolve(true);
+‏tx.onerror=()=>reject(tx.error);
+‏});
+‏}
+‏
+‏function getPhoto(id){
+‏return new Promise((resolve,reject)=>{
+‏if(!db){resolve(null);return;}
+‏const tx=db.transaction(STORE,"readonly");
+‏const request=tx.objectStore(STORE).get(id);
+‏request.onsuccess=()=>resolve(request.result?.src||null);
+‏request.onerror=()=>reject(request.error);
+‏});
+‏}
+‏
+‏function deletePhoto(id){
+‏return new Promise((resolve,reject)=>{
+‏if(!db){resolve();return;}
+‏const tx=db.transaction(STORE,"readwrite");
+‏tx.objectStore(STORE).delete(id);
+‏tx.oncomplete=()=>resolve();
+‏tx.onerror=()=>reject(tx.error);
+‏});
+‏
+‏/* نهاية قاعدة الصور */
+‏}
+‏
+‏/* قراءة البيانات القديمة */
+‏
+‏function load(){
+‏try{
+‏const saved=localStorage.getItem(KEY);
+‏if(saved){
+‏const old=JSON.parse(saved);
+‏data=old && typeof old==="object"?old:{customers:[],tickets:[]};
+‏}
+‏if(!Array.isArray(data.customers))data.customers=[];
+‏if(!Array.isArray(data.tickets))data.tickets=[];
+‏}catch(e){
+‏data={customers:[],tickets:[]};
+‏alert("تعذر قراءة البيانات القديمة.");
+‏}
+‏render();
+‏}
+‏
+‏function save(){
+‏try{
+‏localStorage.setItem(KEY,JSON.stringify(data));
+‏return true;
+‏}catch(e){
+‏alert("تعذر حفظ البيانات. تحقق من مساحة تخزين الهاتف.");
+‏return false;
+‏}
+‏}
+‏
+‏/* ضغط الصور */
+‏
+‏function compressImage(file){
+‏return new Promise((resolve,reject)=>{
+‏const reader=new FileReader();
+‏
+‏reader.onerror=()=>reject(new Error("تعذر قراءة الصورة"));
+‏
+‏reader.onload=function(){
+‏const img=new Image();
+‏
+‏img.onerror=()=>reject(new Error("صيغة الصورة غير مدعومة"));
+‏
+‏img.onload=function(){
+‏const max=1200;
+‏let w=img.width;
+‏let h=img.height;
+‏
+‏if(w>max || h>max){
+‏const ratio=Math.min(max/w,max/h);
+‏w=Math.round(w*ratio);
+‏h=Math.round(h*ratio);
+‏}
+‏
+‏const canvas=document.createElement("canvas");
+‏canvas.width=w;
+‏canvas.height=h;
+‏
+‏const ctx=canvas.getContext("2d");
+‏ctx.drawImage(img,0,0,w,h);
+‏
+‏resolve(canvas.toDataURL("image/jpeg",0.72));
+‏};
+‏
+‏img.src=reader.result;
+‏};
+‏
+‏reader.readAsDataURL(file);
+‏});
+‏}
+‏
+‏/* عرض القائمة */
+‏
+‏function render(){
+‏$("total").textContent=data.customers.length.toLocaleString("en-US");
+‏
+‏const q=$("search").value.trim().toLowerCase();
+‏
+‏const list=data.customers.filter(c=>
+‏[c.name,c.phone,c.username,c.address]
+‏.join(" ").toLowerCase().includes(q)
+‏);
+‏
+‏$("customerList").innerHTML=list.length?
+‏list.map(c=>`
+‏<div class="item" data-customer="${esc(c.id)}">
+‏
+‏<div class="item-name" data-open="${esc(c.id)}">
+‏${esc(c.name||"بدون اسم")}
+‏</div>
+‏
+‏<div class="muted">
+‏الهاتف: ${esc(c.phone||"—")}
+‏<br>
+‏الباقة: ${esc(c.plan||"—")}
+‏</div>
+‏
+‏<span class="tag ${c.status==="متوقف"?"off":""}">
+‏${esc(c.status||"فعال")}
+‏</span>
+‏
+‏<div class="details ${openId===c.id?"":"hidden"}">
+‏
+‏<p><b>الاسم:</b> ${esc(c.name||"—")}</p>
+‏<p><b>رقم الهاتف:</b> ${esc(c.phone||"—")}</p>
+‏<p><b>اسم المستخدم:</b> ${esc(c.username||"—")}</p>
+‏<p><b>الباقة:</b> ${esc(c.plan||"—")}</p>
+‏<p><b>الحالة:</b> ${esc(c.status||"فعال")}</p>
+‏<p><b>العنوان:</b> ${esc(c.address||"—")}</p>
+‏<p><b>خط العرض:</b> ${esc(c.lat||"—")}</p>
+‏<p><b>خط الطول:</b> ${esc(c.lng||"—")}</p>
+‏<p><b>الملاحظات:</b> ${esc(c.notes||"—")}</p>
+‏<p><b>تاريخ الإضافة:</b> ${esc(c.created||"—")}</p>
+‏
+‏<p><b>صورة منزل المشترك:</b></p>
+‏
+‏<div class="photo-holder" data-photo-holder="${esc(c.id)}">
+‏<div class="photo-empty">جاري تحميل الصورة...</div>
+‏</div>
+‏
+‏<div class="photo-actions">
+‏<button class="btn" data-edit="${esc(c.id)}">تعديل البيانات والصورة</button>
+‏<button class="btn red" data-delete-photo="${esc(c.id)}">حذف صورة المنزل</button>
+‏</div>
+‏
+‏${c.lat&&c.lng?
+‏`<p><a target="_blank" rel="noopener"
+‏href="https://www.google.com/maps?q=${encodeURIComponent(c.lat+","+c.lng)}">
+‏عرض الموقع على الخريطة</a></p>`:""}
+‏
+‏</div>
+‏</div>
+‏`).join("")
+‏:'<div class="empty">لا يوجد مشتركون حالياً. أضف أول مشترك.</div>';
+‏
+‏loadVisiblePhotos();
+‏}
+‏
+‏async function loadVisiblePhotos(){
+‏const holders=document.querySelectorAll("[data-photo-holder]");
+‏
+‏for(const holder of holders){
+‏const id=holder.dataset.photoHolder;
+‏const customer=data.customers.find(c=>String(c.id)===String(id));
+‏if(!customer)continue;
+‏
+‏try{
+‏let src=await getPhoto(id);
+‏
+‏/* دعم الصور المحفوظة في النسخ القديمة */
+‏if(!src && customer.photo)src=customer.photo;
+‏
+‏if(!holder.isConnected)continue;
+‏
+‏if(src){
+‏holder.innerHTML=`<img class="photo" src="${esc(src)}" alt="صورة منزل المشترك">`;
+‏}else{
+‏holder.innerHTML='<div class="photo-empty">لا توجد صورة للمنزل</div>';
+‏}
+‏}catch(e){
+‏holder.innerHTML='<div class="photo-empty">تعذر تحميل الصورة</div>';
+‏}
+‏}
+‏}
+‏
+‏/* نافذة الإضافة والتعديل */
+‏
+‏async function customerForm(id){
+‏editingId=id||null;
+‏photoData=null;
+‏photoRemoved=false;
+‏
+‏const c=id?data.customers.find(x=>String(x.id)===String(id)):{};
+‏
+‏if(id&&!c)return;
+‏
+‏$("modalTitle").textContent=id?"تعديل بيانات المشترك":"إضافة مشترك جديد";
+‏
+‏$("modalContent").innerHTML=`
+‏<form id="customerForm">
+‏
+‏<label>اسم المشترك *</label>
+‏<input name="name" required value="${esc(c?.name)}" placeholder="الاسم الكامل">
+‏
+‏<div class="row">
+‏<div>
+‏<label>رقم الهاتف</label>
+‏<input name="phone" value="${esc(c?.phone)}" inputmode="tel">
+‏</div>
+‏<div>
+‏<label>اسم المستخدم</label>
+‏<input name="username" value="${esc(c?.username)}">
+‏</div>
+‏</div>
+‏
+‏<div class="row">
+‏<div>
+‏<label>الباقة</label>
+‏<input name="plan" value="${esc(c?.plan)}" placeholder="مثلاً 50 ميكا">
+‏</div>
+‏<div>
+‏<label>الحالة</label>
+‏<select name="status">
+‏<option value="فعال" ${c?.status!=="متوقف"?"selected":""}>فعال</option>
+‏<option value="متوقف" ${c?.status==="متوقف"?"selected":""}>متوقف</option>
+‏</select>
+‏</div>
+‏</div>
+‏
+‏<label>العنوان</label>
+‏<input name="address" value="${esc(c?.address)}" placeholder="المنطقة والشارع">
+‏
+‏<label>الإحداثيات</label>
+‏<div class="row">
+‏<div><input name="lat" value="${esc(c?.lat)}" placeholder="خط العرض"></div>
+‏<div><input name="lng" value="${esc(c?.lng)}" placeholder="خط الطول"></div>
+‏</div>
+‏
+‏<button type="button" class="btn green" id="gpsBtn">تحديد موقعي الحالي GPS</button>
+‏
+‏<hr>
+‏
+‏<label>صورة منزل المشترك</label>
+‏
+‏<div id="preview">
+‏<div class="photo-empty">لم يتم اختيار صورة بعد</div>
+‏</div>
+‏
+‏<input type="file" id="photoFile" accept="image/*" capture="environment">
+‏
+‏<p class="muted">يمكنك اختيار صورة من معرض الهاتف أو التقاط صورة بالكاميرا.</p>
+‏
+‏<label>ملاحظات</label>
+‏<textarea name="notes">${esc(c?.notes)}</textarea>
+‏
+‏<button class="btn green" type="submit">حفظ بيانات المشترك</button>
+‏<button class="btn gray" type="button" id="cancelBtn">إلغاء</button>
+‏
+‏</form>
+‏`;
+‏
+‏$("modal").classList.remove("hidden");
+‏
+‏if(c){
+‏try{
+‏photoData=await getPhoto(id);
+‏if(!photoData&&c.photo)photoData=c.photo;
+‏showPreview();
+‏}catch(e){}
+‏}
+‏
+‏$("photoFile").addEventListener("change",async function(){
+‏const file=this.files&&this.files[0];
+‏if(!file)return;
+‏
+‏if(!file.type.startsWith("image/")){
+‏alert("يرجى اختيار ملف صورة.");
+‏this.value="";
+‏return;
+‏}
+‏
+‏try{
+‏$("preview").innerHTML='<div class="photo-empty">جاري تجهيز الصورة...</div>';
+‏photoData=await compressImage(file);
+‏photoRemoved=false;
+‏showPreview();
+‏}catch(e){
+‏alert("تعذر تجهيز الصورة. جرب صورة أخرى.");
+‏}
+‏});
+‏
+‏$("gpsBtn").addEventListener("click",getGPS);
+‏$("cancelBtn").addEventListener("click",closeModal);
+‏
+‏$("customerForm").addEventListener("submit",async function(e){
+‏e.preventDefault();
+‏await saveCustomer(this);
+‏});
+‏}
+‏
+‏function showPreview(){
+‏if(photoData){
+‏$("preview").innerHTML=`<img class="photo-preview" src="${esc(photoData)}" alt="معاينة صورة المنزل">`;
+‏}else{
+‏$("preview").innerHTML='<div class="photo-empty">لم يتم اختيار صورة بعد</div>';
+‏}
+‏}
+‏
+‏/* حفظ المشترك */
+‏
+‏async function saveCustomer(form){
+‏const f=Object.fromEntries(new FormData(form).entries());
+‏
+‏const isNew=!editingId;
+‏const id=editingId||makeId();
+‏
+‏const old=data.customers.find(c=>String(c.id)===String(id));
+‏
+‏const customer={
+‏...(old||{}),
+‏id:id,
+‏...f,
+‏created:old?.created||dateNow(),
+‏updated:dateNow()
+‏};
+‏
+‏try{
+‏if(photoData){
+‏await savePhoto(id,photoData);
+‏}else if(photoRemoved){
+‏await deletePhoto(id);
+‏delete customer.photo;
+‏}
+‏}catch(e){
+‏alert("تعذر حفظ صورة المنزل. تحقق من مساحة تخزين الهاتف.");
+‏return;
+‏}
+‏
+‏if(isNew){
+‏data.customers.unshift(customer);
+‏}else{
+‏const index=data.customers.findIndex(c=>String(c.id)===String(id));
+‏if(index!==-1)data.customers[index]=customer;
+‏}
+‏
+‏if(!save()){
+‏if(isNew)data.customers=data.customers.filter(c=>c.id!==id);
+‏return;
+‏}
+‏
+‏openId=id;
+‏closeModal();
+‏render();
+‏}
+‏
+‏/* تحديد الموقع */
+‏
+‏function getGPS(){
+‏if(!navigator.geolocation){
+‏alert("المتصفح لا يدعم تحديد الموقع.");
+‏return;
+‏}
+‏
+‏navigator.geolocation.getCurrentPosition(pos=>{
+‏const form=$("customerForm");
+‏if(!form)return;
+‏
+‏form.elements.lat.value=pos.coords.latitude;
+‏form.elements.lng.value=pos.coords.longitude;
+‏
+‏alert("تم تحديد الموقع بنجاح.");
+‏},()=>{
+‏alert("تعذر تحديد الموقع. فعّل GPS واسمح للمتصفح بالوصول للموقع.");
+‏},{
+‏enableHighAccuracy:true,
+‏timeout:20000
+‏});
+‏}
+‏
+‏/* حذف صورة المنزل */
+‏
+‏async function removePhoto(id){
+‏if(!confirm("هل تريد حذف صورة منزل هذا المشترك؟"))return;
+‏
+‏const c=data.customers.find(x=>String(x.id)===String(id));
+‏if(!c)return;
+‏
+‏try{
+‏await deletePhoto(id);
+‏delete c.photo;
+‏
+‏if(!save())return;
+‏
+‏render();
+‏}catch(e){
+‏alert("تعذر حذف الصورة.");
+‏}
+‏}
+‏
+‏/* حذف مشترك */
+‏
+‏async function deleteCustomer(id){
+‏if(!confirm("هل أنت متأكد من حذف هذا المشترك؟"))return;
+‏
+‏try{
+‏await deletePhoto(id);
+‏data.customers=data.customers.filter(c=>String(c.id)!==String(id));
+‏
+‏if(save()){
+‏openId=null;
+‏render();
+‏}
+‏}catch(e){
+‏alert("تعذر حذف المشترك.");
+‏}
+‏}
+‏
+‏function closeModal(){
+‏$("modal").classList.add("hidden");
+‏$("modalContent").innerHTML="";
+‏photoData=null;
+‏editingId=null;
+‏}
+‏
+‏/* الأحداث */
+‏
+‏$("addBtn").addEventListener("click",()=>customerForm());
+‏
+‏$("closeBtn").addEventListener("click",closeModal);
+‏
+‏$("search").addEventListener("input",render);
+‏
+‏$("customerList").addEventListener("click",function(e){
+‏
+‏const edit=e.target.closest("[data-edit]");
+‏if(edit){
+‏e.stopPropagation();
+‏customerForm(edit.dataset.edit);
+‏return;
+‏}
+‏
+‏const remove=e.target.closest("[data-delete-photo]");
+‏if(remove){
+‏e.stopPropagation();
+‏removePhoto(remove.dataset.deletePhoto);
+‏return;
+‏}
+‏
+‏const open=e.target.closest("[data-open]");
+‏if(open){
+‏openId=openId===open.dataset.open?null:open.dataset.open;
+‏render();
+‏return;
+‏}
+‏
+‏const item=e.target.closest("[data-customer]");
+‏if(item && !e.target.closest("button") && !e.target.closest("a")){
+‏const id=item.dataset.customer;
+‏openId=openId===id?null:id;
+‏render();
+‏}
+‏});
+‏
+‏$("modal").addEventListener("click",function(e){
+‏if(e.target===$("modal"))closeModal();
+‏});
+‏
+‏window.addEventListener("keydown",function(e){
+‏if(e.key==="Escape")closeModal();
+‏});
+‏
+‏window.addEventListener("storage",function(e){
+‏if(e.key===KEY)load();
+‏});
+‏
+‏/* بدء التطبيق */
+‏
+‏async function start(){
+‏load();
+‏
+‏try{
+‏await openDatabase();
+‏}catch(e){
+‏console.error("Photo database error:",e);
+‏alert("تعذر تشغيل تخزين الصور. يرجى فتح الموقع من متصفح يدعم IndexedDB.");
+‏}
+‏
+‏render();
+‏
+‏if("serviceWorker" in navigator){
+‏window.addEventListener("load",function(){
+‏navigator.serviceWorker.register("./service-worker.js")
+‏.catch(e=>console.error("Service Worker:",e));
+‏});
+‏}
+‏}
+‏
+‏start();
+‏
+‏})();
+‏</script>
+‏
+‏</body>
+‏</html>
+‏
