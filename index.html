@@ -1,233 +1,266 @@
-‏<!doctype html>  <html lang="ar" dir="rtl">  
-‏<head>  
-‏<meta charset="utf-8">  
-‏<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">  
-‏<meta name="theme-color" content="#101827">  
-‏<title>مقتدى FTTH</title>  
-‏<style>  
-‏:root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#293951;--txt:#eef4ff;--muted:#a8b6ca;--blue:#2583f5;--green:#19a875;--red:#e45454}  
-‏*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1220,#101b2c);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}  
-‏.wrap{max-width:850px;margin:auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 18px}.brand{font-size:23px;font-weight:800}.sub{font-size:12px;color:var(--muted)}  
-‏.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 8px 24px #0002}  
-‏.total{display:flex;align-items:center;justify-content:space-between}.number{font-size:32px;font-weight:800;color:#72b5ff}  
-‏button{border:0;border-radius:11px;padding:11px 14px;font:inherit;font-weight:700;color:white;background:var(--blue);cursor:pointer}  
-‏button.secondary{background:#34445c}button.green{background:var(--green)}button.red{background:var(--red)}button.small{padding:7px 10px;font-size:13px}  
-‏input,textarea,select{width:100%;background:#0c1626;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;outline:none}  
-‏input:focus,textarea:focus{border-color:#4c9bff}label{display:block;color:#c6d3e5;font-size:13px;margin:12px 0 6px}  
-‏.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}  
-‏.search{margin:12px 0}.customer{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}  
-‏.customer strong{display:block}.customer small{color:var(--muted)}.avatar{width:48px;height:48px;border-radius:12px;object-fit:cover;background:#24344d;flex:none}  
-‏.person{display:flex;align-items:center;gap:11px;min-width:0}.person>div{min-width:0}.person strong{overflow-wrap:anywhere}  
-‏.hidden{display:none!important}.muted{color:var(--muted)}.detail-photo{width:100%;max-height:300px;object-fit:cover;border-radius:13px;margin:8px 0}  
-‏.rowline{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.rowline:last-child{border:0}  
-‏.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto;z-index:5}  
-‏.modalbox{width:min(100%,650px);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:auto}  
-‏.notice{font-size:12px;color:var(--muted);line-height:1.7}.empty{text-align:center;color:var(--muted);padding:25px}  
-‏@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.wrap{padding:12px}.brand{font-size:20px}}  
-‏</style>  
-‏</head>  
-‏<body>  
-‏<div class="wrap">  
-‏  <header class="top">  
-‏    <div><div class="brand">مقتدى FTTH</div><div class="sub">إدارة المشتركين والصيانة</div></div>  
-‏    <div class="actions"><button class="secondary small" id="backupBtn">نسخ احتياطي</button><button class="secondary small" id="restoreBtn" type="button">استعادة نسخة</button></div>  
-‏  </header>    <section class="card total">  
-‏    <div><div class="muted">إجمالي المشتركين</div><div class="number" id="total">0</div></div>  
-‏    <button id="addBtn">＋ إضافة مشترك</button>  
-‏  </section>    <input class="search" id="search" placeholder="ابحث بالاسم أو الهاتف أو العنوان أو الزون أو الكابينة...">  
-‏  <section class="card">  
-‏    <div id="customerList"><div class="empty">لا يوجد مشتركون حالياً</div></div>  
-‏  </section>    <section class="card">  
-‏    <strong>التذاكر والصيانة</strong>  
-‏    <div class="actions"><button class="secondary small" id="ticketBtn">＋ إضافة تذكرة</button></div>  
-‏    <div id="ticketList" class="muted" style="margin-top:10px"></div>  
-‏  </section>  
-‏  <div class="notice">ملاحظة: تُحفظ البيانات والصور على هذا الجهاز والمتصفح. لن تنتقل تلقائياً إلى هاتف آخر. استخدم النسخ الاحتياطي لنقل البيانات.</div>  
-‏</div>  <div class="modal hidden" id="formModal">  
-‏<div class="modalbox">  
-‏  <div class="top"><strong id="formTitle">إضافة مشترك</strong><button class="secondary small" id="closeForm">إغلاق</button></div>  
-‏  <form id="customerForm">  
-‏   <input type="hidden" name="id">  
-‏   <label>اسم المشترك *</label><input name="name" required>  
-‏   <div class="grid">  
-‏    <div><label>رقم الهاتف</label><input name="phone" inputmode="tel"></div>  
-‏    <div><label>اسم المستخدم</label><input name="username"></div>  
-‏    <div><label>رقم الزون</label><input name="zone" placeholder="رقم الزون"></div>  
-‏    <div><label>رقم الكابينة</label><input name="cabinet" placeholder="رقم الكابينة"></div>  
-‏   </div>  
-‏   <label>العنوان / المنطقة</label><input name="address">  
-‏   <label>ملاحظات</label><textarea name="notes" rows="3"></textarea>  
-‏   <label>صورة المنزل</label><input type="file" id="photoInput" accept="image/*" capture="environment">  
-‏   <img id="photoPreview" class="detail-photo hidden" alt="معاينة صورة المنزل">  
-‏   <div class="actions">  
-‏    <button type="button" class="secondary" id="locationBtn">تحديد موقعي GPS</button>  
-‏    <button type="button" class="secondary hidden" id="removePhotoBtn">إزالة الصورة</button>  
-‏   </div>  
-‏   <div class="notice" id="gpsText"></div>  
-‏   <div class="actions"><button type="submit" class="green">حفظ المشترك</button><button type="button" class="secondary" id="cancelForm">إلغاء</button></div>  
-‏  </form>  
-‏</div>  
-‏</div>  <div class="modal hidden" id="detailModal">  
-‏<div class="modalbox">  
-‏  <div class="top"><strong>تفاصيل المشترك</strong><button class="secondary small" id="closeDetail">إغلاق</button></div>  
-‏  <div id="detailContent"></div>  
-‏  <div class="actions"><button id="editBtn">تعديل</button><button class="red" id="deleteBtn">حذف المشترك</button></div>  
-‏</div>  
-‏</div>  <div class="modal hidden" id="ticketModal">  
-‏<div class="modalbox">  
-‏  <div class="top"><strong>إضافة تذكرة صيانة</strong><button class="secondary small" id="closeTicket">إغلاق</button></div>  
-‏  <form id="ticketForm">  
-‏   <label>اسم المشترك</label><input name="customer" required>  
-‏   <label>نوع الصيانة</label><input name="type" placeholder="مثال: نقل اشتراك + تصفية فات">  
-‏   <label>أجور العمل</label><input name="cost" placeholder="مثال: 10000">  
-‏   <label>ملاحظات</label><textarea name="notes" rows="3"></textarea>  
-‏   <div class="actions"><button class="green">حفظ التذكرة</button></div>  
-‏  </form>  
-‏</div>  
-‏</div>  
-‏<input type="file" id="importInput" accept="application/json" class="hidden">  <script>  
-‏(() => {  
-‏'use strict';  
-‏const DATA_KEY='muqtada_ftth_data_v2';  
-‏const DB_NAME='muqtada_ftth_photos', STORE='photos';  
-‏const $=id=>document.getElementById(id);  
-‏let data={customers:[],tickets:[]}, selectedId=null, pendingPhoto=null, currentPhotoId=null, gps={lat:'',lng:''};  
-‏  
-‏function loadData(){  
-‏try{  
-‏  const raw=localStorage.getItem(DATA_KEY);  
-‏  if(raw){const parsed=JSON.parse(raw);data={...parsed,customers:Array.isArray(parsed.customers)?parsed.customers:[],tickets:Array.isArray(parsed.tickets)?parsed.tickets:[]};}  
-‏}catch(e){alert('تعذر قراءة البيانات المحفوظة. لم يتم حذفها.');}  
-‏}  
-‏function saveData(){  
-‏try{  
-‏  const payload=JSON.stringify(data);  
-‏  localStorage.setItem(DATA_KEY,payload);  
-‏  const check=localStorage.getItem(DATA_KEY);  
-‏  if(check!==payload) throw new Error('لم تتطابق البيانات بعد الحفظ');  
-‏  render();  
-‏  return true;  
-‏}catch(err){  
-‏  console.error('Save error:',err);  
-‏  alert('فشل حفظ البيانات على هذا الجهاز: '+(err&&err.message?err.message:'مساحة التخزين غير كافية أو المتصفح منع الحفظ')+'\nلم يتم تأكيد الحفظ. لا تغلق الصفحة قبل تصدير نسخة احتياطية.');  
-‏  return false;  
-‏}  
-‏}  
-‏function makeId(){return 'c_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);}  
-‏function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}  
-‏function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE);};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}  
-‏function setKeyPathValue(obj,path,value){  
-‏const parts=String(path).split('.');let target=obj;  
-‏for(let i=0;i<parts.length-1;i++){target[parts[i]]=target[parts[i]]||{};target=target[parts[i]];}  
-‏target[parts[parts.length-1]]=value;  
-‏}  
-‏async function putPhoto(id,blob){  
-‏const db=await openDB();  
-‏return new Promise((resolve,reject)=>{  
-‏  let tx;  
-‏  try{  
-‏   tx=db.transaction(STORE,'readwrite');  
-‏   const store=tx.objectStore(STORE),kp=store.keyPath;  
-‏   let record=blob;  
-‏   if(kp!==null){  
-‏    record={photo:blob,blob:blob};  
-‏    if(Array.isArray(kp)) kp.forEach((path,i)=>setKeyPathValue(record,path,i===0?id:(id+'_'+i)));  
-‏    else setKeyPathValue(record,kp,id);  
-‏   }  
-‏   if(kp===null) store.put(record,id); else store.put(record);  
-‏  }catch(err){db.close();reject(err);return;}  
-‏  tx.oncomplete=()=>{db.close();resolve();};  
-‏  tx.onerror=()=>{const err=tx.error;db.close();reject(err||new Error('فشل حفظ الصورة'));};  
-‏  tx.onabort=()=>{const err=tx.error;db.close();reject(err||new Error('تم إلغاء حفظ الصورة'));};  
-‏});  
-‏}  
-‏async function getPhoto(id){  
-‏if(!id)return null;  
-‏try{  
-‏  const db=await openDB();  
-‏  return await new Promise((resolve,reject)=>{  
-‏   const tx=db.transaction(STORE,'readonly'),req=tx.objectStore(STORE).get(id);  
-‏   req.onsuccess=()=>{const v=req.result;db.close();resolve(v instanceof Blob?v:(v?.blob||v?.photo||v?.image||null));};  
-‏   req.onerror=()=>{const err=req.error;db.close();reject(err);};  
-‏  });  
-‏}catch(e){console.warn('Photo read error:',e);return null;}  
-‏}  
-‏async function deletePhoto(id){if(!id)return;try{const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}catch(e){}}  
-‏function imageUrl(blob){return blob?URL.createObjectURL(blob):'';}  
-‏async function render(){  
-‏$('total').textContent=data.customers.length;  
-‏const q=$('search').value.trim().toLowerCase();  
-‏const list=data.customers.filter(c=>[c.name,c.phone,c.username,c.address,c.zone,c.cabinet].join(' ').toLowerCase().includes(q));  
-‏if(!list.length){$('customerList').innerHTML='<div class="empty">لا توجد نتائج</div>';}else{  
-‏  $('customerList').innerHTML=list.map(c=>`<div class="customer rowline" data-id="${esc(c.id)}"><div class="person"><img class="avatar" data-photo="${esc(c.id)}" alt=""><div><strong>${esc(c.name||'بدون اسم')}</strong><small>زون: ${esc(c.zone||'—')} | كابينة: ${esc(c.cabinet||'—')}</small><br><small>${esc(c.phone||c.address||'')}</small></div></div><span>›</span></div>`).join('');  
-‏  for(const c of list){const img=document.querySelector(`[data-photo="${CSS.escape(String(c.id))}"]`);if(img){let blob=await getPhoto(c.photoId);if(blob){img.src=imageUrl(blob);}else if(c.photo&&c.photo.startsWith('data:image'))img.src=c.photo;}}  
-‏  document.querySelectorAll('.customer').forEach(el=>el.addEventListener('click',()=>showDetails(el.dataset.id)));  
-‏}  
-‏$('ticketList').innerHTML=data.tickets.length?data.tickets.slice().reverse().map(t=>`<div class="rowline"><b>${esc(t.customer)}</b><br><span>${esc(t.type||'صيانة')}</span> — ${esc(t.cost||'')}<br><small class="muted">${esc(t.date||'')}</small></div>`).join(''):'لا توجد تذاكر.';  
-‏}  
-‏function showForm(c=null){  
-‏$('customerForm').reset();pendingPhoto=null;currentPhotoId=c?.photoId||null;gps={lat:c?.lat||'',lng:c?.lng||''};  
-‏$('formTitle').textContent=c?'تعديل بيانات المشترك':'إضافة مشترك';  
-‏const f=$('customerForm');  
-‏if(c){for(const key of ['id','name','phone','username','zone','cabinet','address','notes'])f.elements[key].value=c[key]??'';}  
-‏$('photoPreview').classList.add('hidden');$('removePhotoBtn').classList.toggle('hidden',!currentPhotoId&&!c?.photo);  
-‏$('gpsText').textContent=gps.lat&&gps.lng?`الموقع: ${gps.lat}, ${gps.lng}`:'';  
-‏if(c?.photo){$('photoPreview').src=c.photo;$('photoPreview').classList.remove('hidden');}  
-‏else if(currentPhotoId)getPhoto(currentPhotoId).then(blob=>{if(blob){$('photoPreview').src=imageUrl(blob);$('photoPreview').classList.remove('hidden');}});  
-‏$('formModal').classList.remove('hidden');  
-‏}  
-‏function hideForm(){$('formModal').classList.add('hidden');$('photoInput').value='';}  
-‏$('addBtn').onclick=()=>showForm();  
-‏$('closeForm').onclick=$('cancelForm').onclick=hideForm;  
-‏$('photoInput').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{pendingPhoto=await compressImage(file);$('photoPreview').src=imageUrl(pendingPhoto);$('photoPreview').classList.remove('hidden');$('removePhotoBtn').classList.remove('hidden');}catch(err){alert('لم أتمكن من قراءة الصورة.');}};  
-‏function compressImage(file){return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const max=1200,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);canvas.toBlob(blob=>{URL.revokeObjectURL(url);blob?resolve(blob):reject(new Error('compress'));},'image/jpeg',.78);};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('image'));};img.src=url;});}  
-‏$('removePhotoBtn').onclick=()=>{pendingPhoto='REMOVE';currentPhotoId=null;$('photoPreview').classList.add('hidden');$('photoInput').value='';$('removePhotoBtn').classList.add('hidden');};  
-‏$('locationBtn').onclick=()=>{if(!navigator.geolocation){alert('المتصفح لا يدعم تحديد الموقع');return;}navigator.geolocation.getCurrentPosition(p=>{gps={lat:p.coords.latitude,lng:p.coords.longitude};$('gpsText').textContent=`الموقع: ${gps.lat}, ${gps.lng}`;},e=>alert('تعذر تحديد الموقع. فعّل إذن الموقع واستخدم HTTPS.'),{enableHighAccuracy:true,timeout:15000});};  
-‏$('customerForm').onsubmit=async e=>{  
-‏e.preventDefault();  
-‏const submitBtn=e.currentTarget.querySelector('button[type="submit"]');  
-‏if(submitBtn){submitBtn.disabled=true;submitBtn.textContent='جارٍ الحفظ...';}  
-‏try{  
-‏  const f=e.currentTarget,fd=new FormData(f),id=fd.get('id')||makeId(),old=data.customers.find(c=>c.id===id)||{};  
-‏  const c={...old,id,name:String(fd.get('name')||'').trim(),phone:String(fd.get('phone')||'').trim(),username:String(fd.get('username')||'').trim(),zone:String(fd.get('zone')||'').trim(),cabinet:String(fd.get('cabinet')||'').trim(),address:String(fd.get('address')||'').trim(),notes:String(fd.get('notes')||'').trim(),lat:gps.lat,lng:gps.lng,updatedAt:new Date().toLocaleString('ar-IQ')};  
-‏  if(pendingPhoto==='REMOVE'){delete c.photoId;delete c.photo;}  
-‏  else if(pendingPhoto instanceof Blob){const photoId='photo_'+id;await putPhoto(photoId,pendingPhoto);c.photoId=photoId;delete c.photo;}  
-‏  if(old.photoId&&!c.photoId&&pendingPhoto!=='REMOVE')c.photoId=old.photoId;  
-‏  if(old.photo&&!c.photo&&!c.photoId&&pendingPhoto!=='REMOVE')c.photo=old.photo;  
-‏  const index=data.customers.findIndex(x=>x.id===id);  
-‏  if(index>=0)data.customers[index]=c;else data.customers.push(c);  
-‏  if(!saveData()){if(index>=0)data.customers[index]=old;else data.customers=data.customers.filter(x=>x.id!==id);return;}  
-‏  if(pendingPhoto==='REMOVE'&&old.photoId) await deletePhoto(old.photoId);  
-‏  hideForm();alert('تم حفظ بيانات المشترك بنجاح');  
-‏}catch(err){console.error(err);alert('تعذر حفظ المشترك: '+(err&&err.message?err.message:'خطأ غير معروف'));}  
-‏finally{if(submitBtn){submitBtn.disabled=false;submitBtn.textContent='حفظ المشترك';}}  
-‏};  
-‏async function showDetails(id){  
-‏const c=data.customers.find(x=>x.id===id);if(!c)return;selectedId=id;  
-‏let photo=await getPhoto(c.photoId),src=photo?imageUrl(photo):(c.photo||'');  
-‏$('detailContent').innerHTML=`${src?`<img class="detail-photo" src="${src}" alt="صورة المنزل">`:''}  
-‏<div class="rowline"><b>اسم المشترك:</b> ${esc(c.name)}</div>  
-‏<div class="rowline"><b>رقم الهاتف:</b> ${esc(c.phone||'—')}</div>  
-‏<div class="rowline"><b>اسم المستخدم:</b> ${esc(c.username||'—')}</div>  
-‏<div class="rowline"><b>رقم الزون:</b> ${esc(c.zone||'—')}</div>  
-‏<div class="rowline"><b>رقم الكابينة:</b> ${esc(c.cabinet||'—')}</div>  
-‏<div class="rowline"><b>العنوان / المنطقة:</b> ${esc(c.address||'—')}</div>  
-‏<div class="rowline"><b>ملاحظات:</b> ${esc(c.notes||'—')}</div>  
-‏<div class="rowline"><b>الموقع:</b> ${c.lat&&c.lng?`<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${encodeURIComponent(c.lat+','+c.lng)}" style="color:#72b5ff">فتح على الخريطة</a>`:'—'}</div>`;  
-‏$('detailModal').classList.remove('hidden');  
-‏}  
-‏$('closeDetail').onclick=()=>$('detailModal').classList.add('hidden');  
-‏$('editBtn').onclick=()=>{const c=data.customers.find(x=>x.id===selectedId);$('detailModal').classList.add('hidden');showForm(c);};  
-‏$('deleteBtn').onclick=async()=>{const c=data.customers.find(x=>x.id===selectedId);if(!c||!confirm('هل أنت متأكد من حذف هذا المشترك؟'))return;if(c.photoId)await deletePhoto(c.photoId);data.customers=data.customers.filter(x=>x.id!==selectedId);saveData();$('detailModal').classList.add('hidden');};  
-‏$('search').oninput=render;  
-‏$('ticketBtn').onclick=()=>$('ticketModal').classList.remove('hidden');  
-‏$('closeTicket').onclick=()=>$('ticketModal').classList.add('hidden');  
-‏$('ticketForm').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.currentTarget);data.tickets.push({id:makeId(),customer:fd.get('customer'),type:fd.get('type'),cost:fd.get('cost'),notes:fd.get('notes'),date:new Date().toLocaleString('ar-IQ')});saveData();e.currentTarget.reset();$('ticketModal').classList.add('hidden');};  
-‏$('backupBtn').onclick=()=>{try{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='muqtada-ftth-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}catch(err){alert('تعذر إنشاء النسخة الاحتياطية: '+err.message);}};  
-‏$('restoreBtn').onclick=()=> $('importInput').click();  
-‏$('importInput').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const imported=JSON.parse(await file.text());if(!Array.isArray(imported.customers)||!Array.isArray(imported.tickets))throw new Error();if(!confirm('سيتم استبدال بيانات هذا الجهاز بالنسخة المختارة. هل تريد المتابعة؟'))return;const previous=data;data=imported;if(!saveData()){data=previous;return;}alert('تم استيراد البيانات. ملاحظة: صور IndexedDB لا تنتقل ضمن هذا الملف.');}catch(err){alert('ملف النسخة الاحتياطية غير صالح.');}e.target.value='';};  
-‏loadData();render();  
-‏})();  
-‏</script>  </body>  
-‏</html>
-‏
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061329">
+<title>مقتدى FTTH</title>
+<style>
+:root{--bg:#061329;--panel:#0c1f39;--panel2:#122b4b;--line:#294b75;--txt:#eef4ff;--muted:#a8b6ca;--blue:#2583f5;--green:#19a875;--red:#e45454}
+*{box-sizing:border-box}
+body{margin:0;position:relative;isolation:isolate;background:#061329;color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 15% 15%,#0755a866,transparent 38%),radial-gradient(ellipse at 85% 75%,#006eff55,transparent 38%),radial-gradient(circle at 50% 50%,#123c7044,transparent 65%),repeating-linear-gradient(145deg,transparent 0px,transparent 38px,#168bff13 39px,transparent 41px),linear-gradient(160deg,#061329,#0b1d38,#061329)}
+.wrap{max-width:850px;margin:auto;padding:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 18px}
+.brand{font-size:23px;font-weight:800}
+.sub{font-size:12px;color:var(--muted)}
+.card{background:rgba(12,31,57,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #2583f577;border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 8px 24px #0005}
+.total{display:flex;align-items:center;justify-content:space-between}
+.number{font-size:32px;font-weight:800;color:#72b5ff}
+button{border:0;border-radius:11px;padding:11px 14px;font:inherit;font-weight:700;color:white;background:var(--blue);cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+button.secondary{background:#34445c}
+button.green{background:var(--green)}
+button.red{background:var(--red)}
+button.small{padding:7px 10px;font-size:13px}
+input,textarea,select{width:100%;background:#0c1626;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#4c9bff}
+label{display:block;color:#c6d3e5;font-size:13px;margin:12px 0 6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.search{margin:12px 0}
+.customer{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+.customer strong{display:block}
+.customer small{color:var(--muted)}
+.avatar{width:48px;height:48px;border-radius:12px;object-fit:cover;background:#24344d;flex:none}
+.person{display:flex;align-items:center;gap:11px;min-width:0}
+.person>div{min-width:0}
+.person strong{overflow-wrap:anywhere}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.detail-photo{width:100%;max-height:300px;object-fit:cover;border-radius:13px;margin:8px 0}
+.rowline{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.rowline:last-child{border:0}
+.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto;z-index:5}
+.modalbox{width:min(100%,650px);background:#101e34;border:1px solid #2583f5;border-radius:18px;padding:16px;margin:auto;box-shadow:0 18px 55px #0009}
+.notice{font-size:12px;color:var(--muted);line-height:1.7}
+.empty{text-align:center;color:var(--muted);padding:25px}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.wrap{padding:12px}.brand{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><div class="brand">مقتدى FTTH</div><div class="sub">إدارة المشتركين والصيانة</div></div>
+    <div class="actions"><button class="secondary small" id="backupBtn">نسخ احتياطي</button><button class="secondary small" id="restoreBtn" type="button">استعادة نسخة</button></div>
+  </header>
+  <section class="card total">
+    <div><div class="muted">إجمالي المشتركين</div><div class="number" id="total">0</div></div>
+    <button id="addBtn">＋ إضافة مشترك</button>
+  </section>
+  <input class="search" id="search" placeholder="ابحث بالاسم أو الهاتف أو العنوان أو الزون أو الكابينة...">
+  <section class="card">
+    <div id="customerList"><div class="empty">لا يوجد مشتركون حالياً</div></div>
+  </section>
+  <section class="card">
+    <strong>التذاكر والصيانة</strong>
+    <div class="actions"><button class="secondary small" id="ticketBtn">＋ إضافة تذكرة</button></div>
+    <div id="ticketList" class="muted" style="margin-top:10px"></div>
+  </section>
+  <div class="notice">ملاحظة: تُحفظ البيانات والصور على هذا الجهاز والمتصفح. لن تنتقل تلقائياً إلى هاتف آخر. استخدم النسخ الاحتياطي لنقل البيانات.</div>
+</div>
+
+<div class="modal hidden" id="formModal">
+ <div class="modalbox">
+  <div class="top"><strong id="formTitle">إضافة مشترك</strong><button class="secondary small" id="closeForm">إغلاق</button></div>
+  <form id="customerForm">
+   <input type="hidden" name="id">
+   <label>اسم المشترك *</label><input name="name" required>
+   <div class="grid">
+    <div><label>رقم الهاتف</label><input name="phone" inputmode="tel"></div>
+    <div><label>اسم المستخدم</label><input name="username"></div>
+    <div><label>رقم الزون</label><input name="zone" placeholder="رقم الزون"></div>
+    <div><label>رقم الكابينة</label><input name="cabinet" placeholder="رقم الكابينة"></div>
+   </div>
+   <label>العنوان / المنطقة</label><input name="address">
+   <label>ملاحظات</label><textarea name="notes" rows="3"></textarea>
+   <label>صورة المنزل</label><input type="file" id="photoInput" accept="image/*" capture="environment">
+   <img id="photoPreview" class="detail-photo hidden" alt="معاينة صورة المنزل">
+   <div class="actions">
+    <button type="button" class="secondary" id="locationBtn">تحديد موقعي GPS</button>
+    <button type="button" class="secondary hidden" id="removePhotoBtn">إزالة الصورة</button>
+   </div>
+   <div class="notice" id="gpsText"></div>
+   <div class="actions"><button type="submit" class="green">حفظ المشترك</button><button type="button" class="secondary" id="cancelForm">إلغاء</button></div>
+  </form>
+ </div>
+</div>
+
+<div class="modal hidden" id="detailModal">
+ <div class="modalbox">
+  <div class="top"><strong>تفاصيل المشترك</strong><button class="secondary small" id="closeDetail">إغلاق</button></div>
+  <div id="detailContent"></div>
+  <div class="actions"><button id="editBtn">تعديل</button><button class="red" id="deleteBtn">حذف المشترك</button></div>
+ </div>
+</div>
+
+<div class="modal hidden" id="ticketModal">
+ <div class="modalbox">
+  <div class="top"><strong>إضافة تذكرة صيانة</strong><button class="secondary small" id="closeTicket">إغلاق</button></div>
+  <form id="ticketForm">
+   <label>اسم المشترك</label><input name="customer" required>
+   <label>نوع الصيانة</label><input name="type" placeholder="مثال: نقل اشتراك + تصفية فات">
+   <label>أجور العمل</label><input name="cost" placeholder="مثال: 10000">
+   <label>ملاحظات</label><textarea name="notes" rows="3"></textarea>
+   <div class="actions"><button class="green">حفظ التذكرة</button></div>
+  </form>
+ </div>
+</div>
+<input type="file" id="importInput" accept="application/json" class="hidden">
+
+<script>
+(() => {
+'use strict';
+const DATA_KEY='muqtada_ftth_data_v2';
+const DB_NAME='muqtada_ftth_photos', STORE='photos';
+const $=id=>document.getElementById(id);
+let data={customers:[],tickets:[]}, selectedId=null, pendingPhoto=null, currentPhotoId=null, gps={lat:'',lng:''};
+
+function loadData(){
+ try{
+  const raw=localStorage.getItem(DATA_KEY);
+  if(raw){const parsed=JSON.parse(raw);data={...parsed,customers:Array.isArray(parsed.customers)?parsed.customers:[],tickets:Array.isArray(parsed.tickets)?parsed.tickets:[]};}
+ }catch(e){alert('تعذر قراءة البيانات المحفوظة. لم يتم حذفها.');}
+}
+function saveData(){
+ try{
+  const payload=JSON.stringify(data);
+  localStorage.setItem(DATA_KEY,payload);
+  const check=localStorage.getItem(DATA_KEY);
+  if(check!==payload) throw new Error('لم تتطابق البيانات بعد الحفظ');
+  render();
+  return true;
+ }catch(err){
+  console.error('Save error:',err);
+  alert('فشل حفظ البيانات على هذا الجهاز: '+(err&&err.message?err.message:'مساحة التخزين غير كافية أو المتصفح منع الحفظ')+'\nلم يتم تأكيد الحفظ. لا تغلق الصفحة قبل تصدير نسخة احتياطية.');
+  return false;
+ }
+}
+function makeId(){return 'c_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE);};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function setKeyPathValue(obj,path,value){
+ const parts=String(path).split('.');let target=obj;
+ for(let i=0;i<parts.length-1;i++){target[parts[i]]=target[parts[i]]||{};target=target[parts[i]];}
+ target[parts[parts.length-1]]=value;
+}
+async function putPhoto(id,blob){
+ const db=await openDB();
+ return new Promise((resolve,reject)=>{
+  let tx;
+  try{
+   tx=db.transaction(STORE,'readwrite');
+   const store=tx.objectStore(STORE),kp=store.keyPath;
+   let record=blob;
+   if(kp!==null){
+    record={photo:blob,blob:blob};
+    if(Array.isArray(kp)) kp.forEach((path,i)=>setKeyPathValue(record,path,i===0?id:(id+'_'+i)));
+    else setKeyPathValue(record,kp,id);
+   }
+   if(kp===null) store.put(record,id); else store.put(record);
+  }catch(err){db.close();reject(err);return;}
+  tx.oncomplete=()=>{db.close();resolve();};
+  tx.onerror=()=>{const err=tx.error;db.close();reject(err||new Error('فشل حفظ الصورة'));};
+  tx.onabort=()=>{const err=tx.error;db.close();reject(err||new Error('تم إلغاء حفظ الصورة'));};
+ });
+}
+async function getPhoto(id){
+ if(!id)return null;
+ try{
+  const db=await openDB();
+  return await new Promise((resolve,reject)=>{
+   const tx=db.transaction(STORE,'readonly'),req=tx.objectStore(STORE).get(id);
+   req.onsuccess=()=>{const v=req.result;db.close();resolve(v instanceof Blob?v:(v?.blob||v?.photo||v?.image||null));};
+   req.onerror=()=>{const err=req.error;db.close();reject(err);};
+  });
+ }catch(e){console.warn('Photo read error:',e);return null;}
+}
+async function deletePhoto(id){if(!id)return;try{const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}catch(e){}}
+function imageUrl(blob){return blob?URL.createObjectURL(blob):'';}
+async function render(){
+ $('total').textContent=data.customers.length;
+ const q=$('search').value.trim().toLowerCase();
+ const list=data.customers.filter(c=>[c.name,c.phone,c.username,c.address,c.zone,c.cabinet].join(' ').toLowerCase().includes(q));
+ if(!list.length){$('customerList').innerHTML='<div class="empty">لا توجد نتائج</div>';}else{
+  $('customerList').innerHTML=list.map(c=>`<div class="customer rowline" data-id="${esc(c.id)}"><div class="person"><img class="avatar" data-photo="${esc(c.id)}" alt=""><div><strong>${esc(c.name||'بدون اسم')}</strong><small>زون: ${esc(c.zone||'—')} | كابينة: ${esc(c.cabinet||'—')}</small><br><small>${esc(c.phone||c.address||'')}</small></div></div><span>›</span></div>`).join('');
+  for(const c of list){const img=document.querySelector(`[data-photo="${CSS.escape(String(c.id))}"]`);if(img){let blob=await getPhoto(c.photoId);if(blob){img.src=imageUrl(blob);}else if(c.photo&&c.photo.startsWith('data:image'))img.src=c.photo;}}
+  document.querySelectorAll('.customer').forEach(el=>el.addEventListener('click',()=>showDetails(el.dataset.id)));
+ }
+ $('ticketList').innerHTML=data.tickets.length?data.tickets.slice().reverse().map(t=>`<div class="rowline"><b>${esc(t.customer)}</b><br><span>${esc(t.type||'صيانة')}</span> — ${esc(t.cost||'')}<br><small class="muted">${esc(t.date||'')}</small></div>`).join(''):'لا توجد تذاكر.';
+}
+function showForm(c=null){
+ $('customerForm').reset();pendingPhoto=null;currentPhotoId=c?.photoId||null;gps={lat:c?.lat||'',lng:c?.lng||''};
+ $('formTitle').textContent=c?'تعديل بيانات المشترك':'إضافة مشترك';
+ const f=$('customerForm');
+ if(c){for(const key of ['id','name','phone','username','zone','cabinet','address','notes'])f.elements[key].value=c[key]??'';}
+ $('photoPreview').classList.add('hidden');$('removePhotoBtn').classList.toggle('hidden',!currentPhotoId&&!c?.photo);
+ $('gpsText').textContent=gps.lat&&gps.lng?`الموقع: ${gps.lat}, ${gps.lng}`:'';
+ if(c?.photo){$('photoPreview').src=c.photo;$('photoPreview').classList.remove('hidden');}
+ else if(currentPhotoId)getPhoto(currentPhotoId).then(blob=>{if(blob){$('photoPreview').src=imageUrl(blob);$('photoPreview').classList.remove('hidden');}});
+ $('formModal').classList.remove('hidden');
+}
+function hideForm(){$('formModal').classList.add('hidden');$('photoInput').value='';}
+$('addBtn').onclick=()=>showForm();
+$('closeForm').onclick=$('cancelForm').onclick=hideForm;
+$('photoInput').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{pendingPhoto=await compressImage(file);$('photoPreview').src=imageUrl(pendingPhoto);$('photoPreview').classList.remove('hidden');$('removePhotoBtn').classList.remove('hidden');}catch(err){alert('لم أتمكن من قراءة الصورة.');}};
+function compressImage(file){return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const max=1200,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);canvas.toBlob(blob=>{URL.revokeObjectURL(url);blob?resolve(blob):reject(new Error('compress'));},'image/jpeg',.78);};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('image'));};img.src=url;});}
+$('removePhotoBtn').onclick=()=>{pendingPhoto='REMOVE';currentPhotoId=null;$('photoPreview').classList.add('hidden');$('photoInput').value='';$('removePhotoBtn').classList.add('hidden');};
+$('locationBtn').onclick=()=>{if(!navigator.geolocation){alert('المتصفح لا يدعم تحديد الموقع');return;}navigator.geolocation.getCurrentPosition(p=>{gps={lat:p.coords.latitude,lng:p.coords.longitude};$('gpsText').textContent=`الموقع: ${gps.lat}, ${gps.lng}`;},e=>alert('تعذر تحديد الموقع. فعّل إذن الموقع واستخدم HTTPS.'),{enableHighAccuracy:true,timeout:15000});};
+$('customerForm').onsubmit=async e=>{
+ e.preventDefault();
+ const submitBtn=e.currentTarget.querySelector('button[type="submit"]');
+ if(submitBtn){submitBtn.disabled=true;submitBtn.textContent='جارٍ الحفظ...';}
+ try{
+  const f=e.currentTarget,fd=new FormData(f),id=fd.get('id')||makeId(),old=data.customers.find(c=>c.id===id)||{};
+  const c={...old,id,name:String(fd.get('name')||'').trim(),phone:String(fd.get('phone')||'').trim(),username:String(fd.get('username')||'').trim(),zone:String(fd.get('zone')||'').trim(),cabinet:String(fd.get('cabinet')||'').trim(),address:String(fd.get('address')||'').trim(),notes:String(fd.get('notes')||'').trim(),lat:gps.lat,lng:gps.lng,updatedAt:new Date().toLocaleString('ar-IQ')};
+  if(pendingPhoto==='REMOVE'){delete c.photoId;delete c.photo;}
+  else if(pendingPhoto instanceof Blob){const photoId='photo_'+id;await putPhoto(photoId,pendingPhoto);c.photoId=photoId;delete c.photo;}
+  if(old.photoId&&!c.photoId&&pendingPhoto!=='REMOVE')c.photoId=old.photoId;
+  if(old.photo&&!c.photo&&!c.photoId&&pendingPhoto!=='REMOVE')c.photo=old.photo;
+  const index=data.customers.findIndex(x=>x.id===id);
+  if(index>=0)data.customers[index]=c;else data.customers.push(c);
+  if(!saveData()){if(index>=0)data.customers[index]=old;else data.customers=data.customers.filter(x=>x.id!==id);return;}
+  if(pendingPhoto==='REMOVE'&&old.photoId) await deletePhoto(old.photoId);
+  hideForm();alert('تم حفظ بيانات المشترك بنجاح');
+ }catch(err){console.error(err);alert('تعذر حفظ المشترك: '+(err&&err.message?err.message:'خطأ غير معروف'));}
+ finally{if(submitBtn){submitBtn.disabled=false;submitBtn.textContent='حفظ المشترك';}}
+};
+async function showDetails(id){
+ const c=data.customers.find(x=>x.id===id);if(!c)return;selectedId=id;
+ let photo=await getPhoto(c.photoId),src=photo?imageUrl(photo):(c.photo||'');
+ $('detailContent').innerHTML=`${src?`<img class="detail-photo" src="${src}" alt="صورة المنزل">`:''}
+ <div class="rowline"><b>اسم المشترك:</b> ${esc(c.name)}</div>
+ <div class="rowline"><b>رقم الهاتف:</b> ${esc(c.phone||'—')}</div>
+ <div class="rowline"><b>اسم المستخدم:</b> ${esc(c.username||'—')}</div>
+ <div class="rowline"><b>رقم الزون:</b> ${esc(c.zone||'—')}</div>
+ <div class="rowline"><b>رقم الكابينة:</b> ${esc(c.cabinet||'—')}</div>
+ <div class="rowline"><b>العنوان / المنطقة:</b> ${esc(c.address||'—')}</div>
+ <div class="rowline"><b>ملاحظات:</b> ${esc(c.notes||'—')}</div>
+ <div class="rowline"><b>الموقع:</b> ${c.lat&&c.lng?`<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${encodeURIComponent(c.lat+','+c.lng)}" style="color:#72b5ff">فتح على الخريطة</a>`:'—'}</div>`;
+ $('detailModal').classList.remove('hidden');
+}
+$('closeDetail').onclick=()=>$('detailModal').classList.add('hidden');
+$('editBtn').onclick=()=>{const c=data.customers.find(x=>x.id===selectedId);$('detailModal').classList.add('hidden');showForm(c);};
+$('deleteBtn').onclick=async()=>{const c=data.customers.find(x=>x.id===selectedId);if(!c||!confirm('هل أنت متأكد من حذف هذا المشترك؟'))return;if(c.photoId)await deletePhoto(c.photoId);data.customers=data.customers.filter(x=>x.id!==selectedId);saveData();$('detailModal').classList.add('hidden');};
+$('search').oninput=render;
+$('ticketBtn').onclick=()=>$('ticketModal').classList.remove('hidden');
+$('closeTicket').onclick=()=>$('ticketModal').classList.add('hidden');
+$('ticketForm').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.currentTarget);data.tickets.push({id:makeId(),customer:fd.get('customer'),type:fd.get('type'),cost:fd.get('cost'),notes:fd.get('notes'),date:new Date().toLocaleString('ar-IQ')});saveData();e.currentTarget.reset();$('ticketModal').classList.add('hidden');};
+$('backupBtn').onclick=()=>{try{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='muqtada-ftth-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}catch(err){alert('تعذر إنشاء النسخة الاحتياطية: '+err.message);}};
+$('restoreBtn').onclick=()=> $('importInput').click();
+$('importInput').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const imported=JSON.parse(await file.text());if(!Array.isArray(imported.customers)||!Array.isArray(imported.tickets))throw new Error();if(!confirm('سيتم استبدال بيانات هذا الجهاز بالنسخة المختارة. هل تريد المتابعة؟'))return;const previous=data;data=imported;if(!saveData()){data=previous;return;}alert('تم استيراد البيانات. ملاحظة: صور IndexedDB لا تنتقل ضمن هذا الملف.');}catch(err){alert('ملف النسخة الاحتياطية غير صالح.');}e.target.value='';};
+loadData();render();
+})();
+</script>
+</body>
+</html>
