@@ -1,95 +1,95 @@
-‏<!doctype html>  <html lang="ar" dir="rtl">    <head>    
-‏<meta charset="utf-8">    
-‏<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">    
-‏<meta name="theme-color" content="#101827">    
-‏<title>مقتدى FTTH</title>    
-‏<style>    
-‏:root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#293951;--txt:#eef4ff;--muted:#a8b6ca;--blue:#2583f5;--green:#19a875;--red:#e45454}    
-‏*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1220,#101b2c);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}    
-‏.wrap{max-width:850px;margin:auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 18px}.brand{font-size:23px;font-weight:800}.sub{font-size:12px;color:var(--muted)}    
-‏.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 8px 24px #0002}    
-‏.total{display:flex;align-items:center;justify-content:space-between}.number{font-size:32px;font-weight:800;color:#72b5ff}    
-‏button{border:0;border-radius:11px;padding:11px 14px;font:inherit;font-weight:700;color:white;background:var(--blue);cursor:pointer}    
-‏button.secondary{background:#34445c}button.green{background:var(--green)}button.red{background:var(--red)}button.small{padding:7px 10px;font-size:13px}    
-‏input,textarea,select{width:100%;background:#0c1626;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;outline:none}    
-‏input:focus,textarea:focus{border-color:#4c9bff}label{display:block;color:#c6d3e5;font-size:13px;margin:12px 0 6px}    
-‏.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}    
-‏.search{margin:12px 0}.customer{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}    
-‏.customer strong{display:block}.customer small{color:var(--muted)}.avatar{width:48px;height:48px;border-radius:12px;object-fit:cover;background:#24344d;flex:none}    
-‏.person{display:flex;align-items:center;gap:11px;min-width:0}.person>div{min-width:0}.person strong{overflow-wrap:anywhere}    
-‏.hidden{display:none!important}.muted{color:var(--muted)}.detail-photo{width:100%;max-height:300px;object-fit:cover;border-radius:13px;margin:8px 0}    
-‏.rowline{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.rowline:last-child{border:0}    
-‏.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto;z-index:5}    
-‏.modalbox{width:min(100%,650px);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:auto}    
-‏.notice{font-size:12px;color:var(--muted);line-height:1.7}.empty{text-align:center;color:var(--muted);padding:25px}    
-‏@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.wrap{padding:12px}.brand{font-size:20px}}    
-‏</style>    
-‏</head>    
-‏<body>    
-‏<div class="wrap">    
-‏  <header class="top">    
-‏    <div><div class="brand">مقتدى FTTH</div><div class="sub">إدارة المشتركين والصيانة</div></div>    
-‏    <div class="actions"><button class="secondary small" id="backupBtn">نسخ احتياطي</button><button class="secondary small" id="restoreBtn" type="button">استعادة نسخة</button></div>    
-‏  </header>    <section class="card total">    
-‏    <div><div class="muted">إجمالي المشتركين</div><div class="number" id="total">0</div></div>    
-‏    <button id="addBtn">＋ إضافة مشترك</button>    
-‏  </section>    <input class="search" id="search" placeholder="ابحث بالاسم أو الهاتف أو العنوان أو الزون أو الكابينة...">    
-‏  <section class="card">    
-‏    <div id="customerList"><div class="empty">لا يوجد مشتركون حالياً</div></div>    
-‏  </section>    <section class="card">    
-‏    <strong>التذاكر والصيانة</strong>    
-‏    <div class="actions"><button class="secondary small" id="ticketBtn">＋ إضافة تذكرة</button></div>    
-‏    <div id="ticketList" class="muted" style="margin-top:10px"></div>    
-‏  </section>    
-‏  <div class="notice">ملاحظة: تُحفظ البيانات والصور على هذا الجهاز والمتصفح. لن تنتقل تلقائياً إلى هاتف آخر. استخدم النسخ الاحتياطي لنقل البيانات.</div>    
-‏</div>  <div class="modal hidden" id="formModal">    
-‏<div class="modalbox">    
-‏  <div class="top"><strong id="formTitle">إضافة مشترك</strong><button class="secondary small" id="closeForm">إغلاق</button></div>    
-‏  <form id="customerForm">    
-‏   <input type="hidden" name="id">    
-‏   <label>اسم المشترك *</label><input name="name" required>    
-‏   <div class="grid">    
-‏    <div><label>رقم الهاتف</label><input name="phone" inputmode="tel"></div>    
-‏    <div><label>اسم المستخدم</label><input name="username"></div>    
-‏    <div><label>رقم الزون</label><input name="zone" placeholder="رقم الزون"></div>    
-‏    <div><label>رقم الكابينة</label><input name="cabinet" placeholder="رقم الكابينة"></div>    
-‏   </div>    
-‏   <label>العنوان / المنطقة</label><input name="address">    
-‏   <label>ملاحظات</label><textarea name="notes" rows="3"></textarea>    
-‏   <label>صورة المنزل</label><input type="file" id="photoInput" accept="image/*" capture="environment">    
-‏   <img id="photoPreview" class="detail-photo hidden" alt="معاينة صورة المنزل">    
-‏   <div class="actions">    
-‏    <button type="button" class="secondary" id="locationBtn">تحديد موقعي GPS</button>    
-‏    <button type="button" class="secondary hidden" id="removePhotoBtn">إزالة الصورة</button>    
-‏   </div>    
-‏   <div class="notice" id="gpsText"></div>    
-‏   <div class="actions"><button type="submit" class="green">حفظ المشترك</button><button type="button" class="secondary" id="cancelForm">إلغاء</button></div>    
-‏  </form>    
-‏</div>    
-‏</div>  <div class="modal hidden" id="detailModal">    
-‏<div class="modalbox">    
-‏  <div class="top"><strong>تفاصيل المشترك</strong><button class="secondary small" id="closeDetail">إغلاق</button></div>    
-‏  <div id="detailContent"></div>    
-‏  <div class="actions"><button id="editBtn">تعديل</button><button class="red" id="deleteBtn">حذف المشترك</button></div>    
-‏</div>    
-‏</div>  <div class="modal hidden" id="ticketModal">    
-‏<div class="modalbox">    
-‏  <div class="top"><strong>إضافة تذكرة صيانة</strong><button class="secondary small" id="closeTicket">إغلاق</button></div>    
-‏  <form id="ticketForm">    
-‏   <label>اسم المشترك</label><input name="customer" required>    
-‏   <label>نوع الصيانة</label><input name="type" placeholder="مثال: نقل اشتراك + تصفية فات">    
-‏   <label>أجور العمل</label><input name="cost" placeholder="مثال: 10000">    
-‏   <label>ملاحظات</label><textarea name="notes" rows="3"></textarea>    
-‏   <div class="actions"><button class="green">حفظ التذكرة</button></div>    
-‏  </form>    
-‏</div>    
-‏</div>    
-‏<input type="file" id="importInput" accept="application/json" class="hidden">  <script>    
-‏(() => {    
-‏'use strict';    
-‏const DATA_KEY='muqtada_ftth_data_v2';    
-‏const DB_NAME='muqtada_ftth_photos', STORE='photos';    
-‏const $=id=>document.getElementById(id);    
+‏<!doctype html>  <html lang="ar" dir="rtl">    <head>   
+‏<meta charset="utf-8">   
+‏<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">   
+‏<meta name="theme-color" content="#101827">   
+‏<title>مقتدى FTTH</title>   
+‏<style>   
+‏:root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#293951;--txt:#eef4ff;--muted:#a8b6ca;--blue:#2583f5;--green:#19a875;--red:#e45454}   
+‏*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1220,#101b2c);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}   
+‏.wrap{max-width:850px;margin:auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 18px}.brand{font-size:23px;font-weight:800}.sub{font-size:12px;color:var(--muted)}   
+‏.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 8px 24px #0002}   
+‏.total{display:flex;align-items:center;justify-content:space-between}.number{font-size:32px;font-weight:800;color:#72b5ff}   
+‏button{border:0;border-radius:11px;padding:11px 14px;font:inherit;font-weight:700;color:white;background:var(--blue);cursor:pointer}   
+‏button.secondary{background:#34445c}button.green{background:var(--green)}button.red{background:var(--red)}button.small{padding:7px 10px;font-size:13px}   
+‏input,textarea,select{width:100%;background:#0c1626;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;outline:none}   
+‏input:focus,textarea:focus{border-color:#4c9bff}label{display:block;color:#c6d3e5;font-size:13px;margin:12px 0 6px}   
+‏.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}   
+‏.search{margin:12px 0}.customer{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}   
+‏.customer strong{display:block}.customer small{color:var(--muted)}.avatar{width:48px;height:48px;border-radius:12px;object-fit:cover;background:#24344d;flex:none}   
+‏.person{display:flex;align-items:center;gap:11px;min-width:0}.person>div{min-width:0}.person strong{overflow-wrap:anywhere}   
+‏.hidden{display:none!important}.muted{color:var(--muted)}.detail-photo{width:100%;max-height:300px;object-fit:cover;border-radius:13px;margin:8px 0}   
+‏.rowline{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.rowline:last-child{border:0}   
+‏.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto;z-index:5}   
+‏.modalbox{width:min(100%,650px);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:auto}   
+‏.notice{font-size:12px;color:var(--muted);line-height:1.7}.empty{text-align:center;color:var(--muted);padding:25px}   
+‏@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.wrap{padding:12px}.brand{font-size:20px}}   
+‏</style>   
+‏</head>   
+‏<body>   
+‏<div class="wrap">   
+‏  <header class="top">   
+‏    <div><div class="brand">مقتدى FTTH</div><div class="sub">إدارة المشتركين والصيانة</div></div>   
+‏    <div class="actions"><button class="secondary small" id="backupBtn">نسخ احتياطي</button><button class="secondary small" id="restoreBtn" type="button">استعادة نسخة</button></div>   
+‏  </header>    <section class="card total">   
+‏    <div><div class="muted">إجمالي المشتركين</div><div class="number" id="total">0</div></div>   
+‏    <button id="addBtn">＋ إضافة مشترك</button>   
+‏  </section>    <input class="search" id="search" placeholder="ابحث بالاسم أو الهاتف أو العنوان أو الزون أو الكابينة...">   
+‏  <section class="card">   
+‏    <div id="customerList"><div class="empty">لا يوجد مشتركون حالياً</div></div>   
+‏  </section>    <section class="card">   
+‏    <strong>التذاكر والصيانة</strong>   
+‏    <div class="actions"><button class="secondary small" id="ticketBtn">＋ إضافة تذكرة</button></div>   
+‏    <div id="ticketList" class="muted" style="margin-top:10px"></div>   
+‏  </section>   
+‏  <div class="notice">ملاحظة: تُحفظ البيانات والصور على هذا الجهاز والمتصفح. لن تنتقل تلقائياً إلى هاتف آخر. استخدم النسخ الاحتياطي لنقل البيانات.</div>   
+‏</div>  <div class="modal hidden" id="formModal">   
+‏<div class="modalbox">   
+‏  <div class="top"><strong id="formTitle">إضافة مشترك</strong><button class="secondary small" id="closeForm">إغلاق</button></div>   
+‏  <form id="customerForm">   
+‏   <input type="hidden" name="id">   
+‏   <label>اسم المشترك *</label><input name="name" required>   
+‏   <div class="grid">   
+‏    <div><label>رقم الهاتف</label><input name="phone" inputmode="tel"></div>   
+‏    <div><label>اسم المستخدم</label><input name="username"></div>   
+‏    <div><label>رقم الزون</label><input name="zone" placeholder="رقم الزون"></div>   
+‏    <div><label>رقم الكابينة</label><input name="cabinet" placeholder="رقم الكابينة"></div>   
+‏   </div>   
+‏   <label>العنوان / المنطقة</label><input name="address">   
+‏   <label>ملاحظات</label><textarea name="notes" rows="3"></textarea>   
+‏   <label>صورة المنزل</label><input type="file" id="photoInput" accept="image/*" capture="environment">   
+‏   <img id="photoPreview" class="detail-photo hidden" alt="معاينة صورة المنزل">   
+‏   <div class="actions">   
+‏    <button type="button" class="secondary" id="locationBtn">تحديد موقعي GPS</button>   
+‏    <button type="button" class="secondary hidden" id="removePhotoBtn">إزالة الصورة</button>   
+‏   </div>   
+‏   <div class="notice" id="gpsText"></div>   
+‏   <div class="actions"><button type="submit" class="green">حفظ المشترك</button><button type="button" class="secondary" id="cancelForm">إلغاء</button></div>   
+‏  </form>   
+‏</div>   
+‏</div>  <div class="modal hidden" id="detailModal">   
+‏<div class="modalbox">   
+‏  <div class="top"><strong>تفاصيل المشترك</strong><button class="secondary small" id="closeDetail">إغلاق</button></div>   
+‏  <div id="detailContent"></div>   
+‏  <div class="actions"><button id="editBtn">تعديل</button><button class="red" id="deleteBtn">حذف المشترك</button></div>   
+‏</div>   
+‏</div>  <div class="modal hidden" id="ticketModal">   
+‏<div class="modalbox">   
+‏  <div class="top"><strong>إضافة تذكرة صيانة</strong><button class="secondary small" id="closeTicket">إغلاق</button></div>   
+‏  <form id="ticketForm">   
+‏   <label>اسم المشترك</label><input name="customer" required>   
+‏   <label>نوع الصيانة</label><input name="type" placeholder="مثال: نقل اشتراك + تصفية فات">   
+‏   <label>أجور العمل</label><input name="cost" placeholder="مثال: 10000">   
+‏   <label>ملاحظات</label><textarea name="notes" rows="3"></textarea>   
+‏   <div class="actions"><button class="green">حفظ التذكرة</button></div>   
+‏  </form>   
+‏</div>   
+‏</div>   
+‏<input type="file" id="importInput" accept="application/json" class="hidden">  <script>   
+‏(() => {   
+‏'use strict';   
+‏const DATA_KEY='muqtada_ftth_data_v2';   
+‏const DB_NAME='muqtada_ftth_photos', STORE='photos';   
+‏const $=id=>document.getElementById(id);   
 ‏let data={customers:[],tickets:[]}, selectedId=null, pendingPhoto=null, currentPhotoId=null, gps={lat:'',lng:''};    function loadData(){
 ‏try{
 ‏const raw=localStorage.getItem(DATA_KEY);
@@ -202,30 +202,21 @@
 ‏async function showDetails(id){
 ‏const c=data.customers.find(x=>x.id===id);if(!c)return;selectedId=id;
 ‏let photo=await getPhoto(c.photoId),src=photo?imageUrl(photo):(c.photo||'');
-‏$('detailContent').innerHTML=${src?<img class="detail-photo" src="${src}" alt="صورة المنزل">`:''}
-‏
-‏<div class="rowline"><b>اسم المشترك:</b> ${esc(c.name)}</div>    
-‏<div class="rowline"><b>رقم الهاتف:</b> ${esc(c.phone||'—')}</div>    
-‏<div class="rowline"><b>اسم المستخدم:</b> ${esc(c.username||'—')}</div>    
-‏<div class="rowline"><b>رقم الزون:</b> ${esc(c.zone||'—')}</div>    
-‏<div class="rowline"><b>رقم الكابينة:</b> ${esc(c.cabinet||'—')}</div>    
-‏<div class="rowline"><b>العنوان / المنطقة:</b> ${esc(c.address||'—')}</div>    
-‏<div class="rowline"><b>ملاحظات:</b> ${esc(c.notes||'—')}</div>    
-‏<div class="rowline"><b>الموقع:</b> ${c.lat&&c.lng?`<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${encodeURIComponent(c.lat+','+c.lng)}" style="color:#72b5ff">فتح على الخريطة</a>`:'—'}</div>`;    
-‏$('detailModal').classList.remove('hidden');    
-‏}    
-‏$('closeDetail').onclick=()=>$('detailModal').classList.add('hidden');    
-‏$('editBtn').onclick=()=>{const c=data.customers.find(x=>x.id===selectedId);$('detailModal').classList.add('hidden');showForm(c);};    
-‏$('deleteBtn').onclick=async()=>{const c=data.customers.find(x=>x.id===selectedId);if(!c||!confirm('هل أنت متأكد من حذف هذا المشترك؟'))return;if(c.photoId)await deletePhoto(c.photoId);data.customers=data.customers.filter(x=>x.id!==selectedId);saveData();$('detailModal').classList.add('hidden');};    
-‏$('search').oninput=render;    
-‏$('ticketBtn').onclick=()=>$('ticketModal').classList.remove('hidden');    
-‏$('closeTicket').onclick=()=>$('ticketModal').classList.add('hidden');    
-‏$('ticketForm').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.currentTarget);data.tickets.push({id:makeId(),customer:fd.get('customer'),type:fd.get('type'),cost:fd.get('cost'),notes:fd.get('notes'),date:new Date().toLocaleString('ar-IQ')});saveData();e.currentTarget.reset();$('ticketModal').classList.add('hidden');};    
-‏$('backupBtn').onclick=()=>{try{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='muqtada-ftth-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}catch(err){alert('تعذر إنشاء النسخة الاحتياطية: '+err.message);}};    
-‏$('restoreBtn').onclick=()=> $('importInput').click();    
-‏$('importInput').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const imported=JSON.parse(await file.text());if(!Array.isArray(imported.customers)||!Array.isArray(imported.tickets))throw new Error();if(!confirm('سيتم استبدال بيانات هذا الجهاز بالنسخة المختارة. هل تريد المتابعة؟'))return;const previous=data;data=imported;if(!saveData()){data=previous;return;}alert('تم استيراد البيانات. ملاحظة: صور IndexedDB لا تنتقل ضمن هذا الملف.');}catch(err){alert('ملف النسخة الاحتياطية غير صالح.');}e.target.value='';};    
-‏loadData();render();    
-‏})();    
-‏</script>  </body>    
+‏$('detailContent').innerHTML=${src?<img class="detail-photo" src="${src}" alt="صورة المنزل">:''}   ‏   ‏<div class="rowline"><b>اسم المشترك:</b> ${esc(c.name)}</div>       ‏<div class="rowline"><b>رقم الهاتف:</b> ${esc(c.phone||'—')}</div>       ‏<div class="rowline"><b>اسم المستخدم:</b> ${esc(c.username||'—')}</div>       ‏<div class="rowline"><b>رقم الزون:</b> ${esc(c.zone||'—')}</div>       ‏<div class="rowline"><b>رقم الكابينة:</b> ${esc(c.cabinet||'—')}</div>       ‏<div class="rowline"><b>العنوان / المنطقة:</b> ${esc(c.address||'—')}</div>       ‏<div class="rowline"><b>ملاحظات:</b> ${esc(c.notes||'—')}</div>       ‏<div class="rowline"><b>الموقع:</b> ${c.lat&&c.lng?<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${encodeURIComponent(c.lat+','+c.lng)}" style="color:#72b5ff">فتح على الخريطة</a>:'—'}</div>;   
+‏$('detailModal').classList.remove('hidden');   
+‏}   
+‏$('closeDetail').onclick=()=>$('detailModal').classList.add('hidden');   
+‏$('editBtn').onclick=()=>{const c=data.customers.find(x=>x.id===selectedId);$('detailModal').classList.add('hidden');showForm(c);};   
+‏$('deleteBtn').onclick=async()=>{const c=data.customers.find(x=>x.id===selectedId);if(!c||!confirm('هل أنت متأكد من حذف هذا المشترك؟'))return;if(c.photoId)await deletePhoto(c.photoId);data.customers=data.customers.filter(x=>x.id!==selectedId);saveData();$('detailModal').classList.add('hidden');};   
+‏$('search').oninput=render;   
+‏$('ticketBtn').onclick=()=>$('ticketModal').classList.remove('hidden');   
+‏$('closeTicket').onclick=()=>$('ticketModal').classList.add('hidden');   
+‏$('ticketForm').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.currentTarget);data.tickets.push({id:makeId(),customer:fd.get('customer'),type:fd.get('type'),cost:fd.get('cost'),notes:fd.get('notes'),date:new Date().toLocaleString('ar-IQ')});saveData();e.currentTarget.reset();$('ticketModal').classList.add('hidden');};   
+‏$('backupBtn').onclick=()=>{try{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='muqtada-ftth-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}catch(err){alert('تعذر إنشاء النسخة الاحتياطية: '+err.message);}};   
+‏$('restoreBtn').onclick=()=> $('importInput').click();   
+‏$('importInput').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const imported=JSON.parse(await file.text());if(!Array.isArray(imported.customers)||!Array.isArray(imported.tickets))throw new Error();if(!confirm('سيتم استبدال بيانات هذا الجهاز بالنسخة المختارة. هل تريد المتابعة؟'))return;const previous=data;data=imported;if(!saveData()){data=previous;return;}alert('تم استيراد البيانات. ملاحظة: صور IndexedDB لا تنتقل ضمن هذا الملف.');}catch(err){alert('ملف النسخة الاحتياطية غير صالح.');}e.target.value='';};   
+‏loadData();render();   
+‏})();   
+‏</script>  </body>   
 ‏</html>
 ‏
